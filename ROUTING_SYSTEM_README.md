@@ -753,7 +753,7 @@ df.groupby('model')['dq'].mean()
 
 ### Research Papers
 
-- **DQ Framework:** [arXiv:2511.15755] MyAntFarm.ai - Multi-agent consensus
+- **DQ Framework:** [arXiv:2511.15755] MyAntFarm.ai - Multi-agent consensus (withdrawn by its author, 2026-08-31; V+S+C formula adapted, not replicated)
 - **Complexity Scoring:** [arXiv:2512.14142] Astraea - State-aware LLM scheduling
 - **Routing Strategies:** See `baselines.json` research_lineage
 
@@ -800,7 +800,7 @@ python3 ~/researchgravity/routing-test-suite.py all
 ## 🙏 Acknowledgments
 
 **Built with:**
-- DQ Framework from MyAntFarm.ai [arXiv:2511.15755]
+- DQ Framework from MyAntFarm.ai [arXiv:2511.15755] (since withdrawn by its author)
 - Astraea scheduling insights [arXiv:2512.14142]
 - ResearchGravity for paper integration
 - Claude Code for implementation

@@ -11,7 +11,6 @@
 [![License](https://img.shields.io/badge/License-MIT-bb9af7?style=flat-square&labelColor=1a1b26)](LICENSE)
 [![Params](https://img.shields.io/badge/Learnable_Params-48-f7768e?style=flat-square&labelColor=1a1b26)](#learnable-weight-system)
 [![Sprints](https://img.shields.io/badge/Sprints_Shipped-4%2F4-e0af68?style=flat-square&labelColor=1a1b26)](#sprint-timeline)
-[![arXiv](https://img.shields.io/badge/arXiv-2511.15755-73daca?style=flat-square&labelColor=1a1b26)](https://arxiv.org/abs/2511.15755)
 
 </div>
 
@@ -278,15 +277,13 @@ python3 scripts/ab-test-analyzer.py --detailed
 
 ## Paper
 
-This engine implements and extends the DQ Scoring framework from:
+The DQ scorer's V+S+C formula (validity, specificity, correctness) is adapted from
+[arXiv:2511.15755](https://arxiv.org/abs/2511.15755) (since withdrawn by its author). This project adapted the
+formula; it did not replicate the paper.
 
-> **Decision Quality Scoring for AI Model Routing**
-> arXiv:2511.15755
->
-> 100-query benchmark. 8/8 evaluation criteria passed.
-> SUPERMAX consensus: **+12.4% DQ improvement**, **-95.4% variance** vs single-model baseline.
-
-Full benchmark results: [`docs/DQ_BENCHMARK_RESULTS.md`](docs/DQ_BENCHMARK_RESULTS.md)
+An earlier internal 100-query comparison of single-model vs SUPERMAX consensus scoring did not hold up on audit
+(the two arms were scored with different weights) and is retracted. The record and the reasons are kept in
+[`docs/DQ_BENCHMARK_RESULTS.md`](docs/DQ_BENCHMARK_RESULTS.md).
 
 ---
 

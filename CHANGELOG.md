@@ -96,6 +96,7 @@ The system now heals itself. Auto-Recovery Engine bridges error detection and au
 - **Observatory tracking bug** - Fixed regex syntax error in `tool-tracker.sh:51,55,57` that broke automatic data collection
 - Command Center trend percentages now calculated dynamically (was: hardcoded +12%, +8%, +15%)
 - DQ score now calculated from routing history (was: hardcoded 0.839, now: 0.889 from 158 decisions)
+  - *Corrected 2026-09-26: 0.889 is the scorer's own heuristic output, not a validated quality measure; the DQ log is ~91% backfilled session records, not routing decisions.*
 - Created missing Observatory data files (session-outcomes, command-usage, tool-success, git-activity)
 - Restored automatic tracking via bash preexec/precmd hooks
 
@@ -112,7 +113,7 @@ The system now heals itself. Auto-Recovery Engine bridges error detection and au
 - Cost tracking: Backfilled 285 sessions totaling $6,040.55
 - Productivity: 9,821 LOC tracked, 441.4 LOC/day velocity
 - Git activity: 216 commits across 3 repositories
-- Routing: 0.889 average DQ score from 158 routing decisions
+- Routing: 0.889 average DQ score from 158 routing decisions (*corrected 2026-09-26: heuristic score, not validated; see note above*)
 
 ### Commits
 - `cc978cc` - fix: Replace simulated data with real metrics in Command Center

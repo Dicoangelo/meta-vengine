@@ -1,4 +1,32 @@
-# DQ Scoring Benchmark: arXiv:2511.15755 Replication
+# DQ Scoring Benchmark: Internal 100-Query Comparison (Retracted)
+
+> [!CAUTION]
+> **Retracted 2026-09-26.** The results below do not hold up and should not be cited. This file is kept only as a
+> record of what was claimed. Plain summary of what went wrong:
+>
+> - **The two arms were scored with different weights.** The single-model arm's 0.824 is reproduced from the logged
+>   rows only with validity/specificity/correctness weights of 0.35/0.25/0.40 (gives 0.8242). The consensus arm's
+>   0.926 only matches 0.4/0.3/0.3. The headline "+12.4% DQ lift" compares numbers computed with two different formulas.
+> - **On one weighting the lift is smaller:** +7.4% using the paper's weights, or +10.2% using production weights.
+> - **About 98% of that remaining lift is the correctness component**, and correctness was measured by different
+>   instruments in the two arms, so the arms are not like for like.
+> - **Consensus specificity was a constant 1.0**, so the "-95.4% variance" figure reflects a pinned component, not
+>   more consistent quality. It is not a quality signal.
+> - **The "8/8 benchmarks passed" scorecard had no stated pass criteria.**
+> - **The benchmark scripts were never committed** to this repository, so the run cannot be reproduced from it.
+> - **This was an adaptation, not a replication.** meta-vengine adapted the paper's V+S+C formula; it did not
+>   reproduce the paper's experiment.
+> - **The paper itself, arXiv:2511.15755, was withdrawn by its author on 2026-08-31 (v2)**, including all of its
+>   Decision Quality results and the zero-variance and actionability claims derived from them.
+>
+> The "Operational Recommendation" thresholds and the "15-18% lift on complex queries" below rest on these
+> numbers and are withdrawn with them. The V+S+C scorer itself still exists and is in use; what is retracted is
+> the evidence that consensus scoring improves on it.
+
+*Original title: "DQ Scoring Benchmark: arXiv:2511.15755 Replication". Original text follows unchanged.*
+
+---
+
 
 **Date:** 2026-02-17
 **Paper:** arXiv:2511.15755 — Decision Quality Scoring for Multi-Agent Systems

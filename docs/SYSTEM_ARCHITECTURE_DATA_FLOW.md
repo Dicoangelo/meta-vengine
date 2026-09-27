@@ -1,5 +1,7 @@
 # System Architecture - Data Flow with Authenticity Grading
 
+> **Corrected 2026-09-26:** the "0.889 average DQ" figure in this document is the mean of the DQ scorer's own heuristic output, not a validated measure of routing quality, and should not be cited as one. The DQ log (`kernel/dq-scores.jsonl`) is about 91% backfilled session records rather than routing decisions. The V+S+C formula is adapted from arXiv:2511.15755, which its author has since withdrawn.
+
 <div align="center">
 
 **META-VENGINE v1.2.0 • Data Authenticity: 100% Real • Self-Healing: Active**

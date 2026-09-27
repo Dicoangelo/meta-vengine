@@ -235,7 +235,7 @@ class ModelEfficiencyAgent(SessionAnalysisAgent):
 The feedback loop implementation validates research from:
 
 - **[arXiv:2508.17536]** - Voting-based consensus for model selection
-- **[arXiv:2511.15755]** - DQ scoring for decision quality
+- **[arXiv:2511.15755]** - DQ scoring for decision quality (since withdrawn by its author; V+S+C formula adapted)
 - **ACE (Adaptive Consensus Engine)** - Multi-agent pattern detection
 
 **Key Innovation:** This is the first system to close the meta-learning loop where:

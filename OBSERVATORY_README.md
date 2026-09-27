@@ -1,5 +1,7 @@
 # Claude Observatory 🔭
 
+> **Corrected 2026-09-26:** the "0.889 average DQ" figure in this document is the mean of the DQ scorer's own heuristic output, not a validated measure of routing quality, and should not be cited as one. The DQ log (`kernel/dq-scores.jsonl`) is about 91% backfilled session records rather than routing decisions. The V+S+C formula is adapted from arXiv:2511.15755, which its author has since withdrawn.
+
 > Comprehensive metrics, analytics, and insights for your Claude Code workflow
 
 <div align="center">
@@ -18,7 +20,7 @@ Claude Observatory is a complete observability platform that tracks, analyzes, a
 - ✅ Command and tool usage patterns (auto-tracked)
 - ✅ Productivity metrics (9,821 LOC, 441 LOC/day)
 - ✅ Git activity (216 commits backfilled across 3 repos)
-- ✅ Model routing effectiveness (0.889 DQ score from 158 decisions)
+- ✅ Model routing effectiveness (0.889 DQ score from 158 decisions; heuristic, not validated, see correction above)
 - ✅ Dynamic trend calculations (+163.6%, +173.0%, +87.7%)
 
 **Latest Achievement:** 100% real data in Command Center (v1.1.1) - All simulated placeholders eliminated!
