@@ -33,7 +33,67 @@ sys.path.insert(0, str(Path.home() / ".claude/config"))
 try:
     from pricing import PRICING as _CENTRALIZED_PRICING
 except ImportError:
-    _CENTRALIZED_PRICING = {"opus": {"input": 5}, "sonnet": {"input": 3}, "haiku": {"input": 0.8}}
+    _CENTRALIZED_PRICING = {"opus": {"input": 5}, "sonnet": {"input": 3}, "haiku": {"input": 1.0}}
+
+
+def _all_input_costs():
+    """
+    {model_id: input $/MTok} across every provider in the canonical registry.
+
+    `PRICING` covers Anthropic tiers only, so non-Anthropic costs in
+    MODEL_PROFILES used to be inline literals — and they silently went stale:
+    flash=0.075 was gemini-2.0-flash-lite (shut down 2026-06-01), gpt-4o=2.5 and
+    gpt-mini=0.15 were superseded by the gpt-5.x family, pro=1.25 was
+    gemini-1.5-pro. This is the live router, so those were live wrong numbers.
+    """
+    import json as _json
+    costs = {}
+    try:
+        reg = _json.loads(
+            (Path.home() / ".claude" / "config" / "pricing.json").read_text()
+        )
+    except (OSError, ValueError):
+        return costs
+
+    for key, spec in (reg.get("models") or {}).items():
+        if not key.startswith("_") and isinstance(spec, dict) and "id" in spec:
+            costs[spec["id"]] = spec.get("input", 0.0)
+    for pname, pdata in (reg.get("providers") or {}).items():
+        if pname.startswith("_") or not isinstance(pdata, dict) or pdata.get("models_ref"):
+            continue
+        for spec in (pdata.get("models") or {}).values():
+            if isinstance(spec, dict) and "id" in spec:
+                costs[spec["id"]] = spec.get("input", 0.0)
+    return costs
+
+
+def _registry_aliases():
+    """
+    Short routing name -> canonical model id, read from the registry's `aliases`
+    block. Not inlined here: an alias table in code is just a slower-moving copy
+    of the ids it maps to, and it goes stale the same way MODEL_PROFILES did.
+    """
+    import json as _json
+    try:
+        reg = _json.loads(
+            (Path.home() / ".claude" / "config" / "pricing.json").read_text()
+        )
+        return {k: v for k, v in (reg.get("aliases") or {}).items()
+                if not k.startswith("_")}
+    except (OSError, ValueError):
+        return {}
+
+
+_REGISTRY_COSTS = _all_input_costs()
+_PROFILE_MODEL_IDS = _registry_aliases()
+
+
+def _profile_cost(alias, fallback):
+    """Registry input rate for a profile alias, falling back if unresolvable."""
+    model_id = _PROFILE_MODEL_IDS.get(alias)
+    if model_id and model_id in _REGISTRY_COSTS:
+        return _REGISTRY_COSTS[model_id]
+    return fallback
 
 # Active Inference Router (US-309) — lazy import behind feature flag
 _active_inference_router = None
@@ -72,17 +132,21 @@ DEFAULT_CONFIG = {
     "version": "1.0.0"
 }
 
-# Model characteristics (costs from centralized config, others learned over time)
+# Model characteristics. EVERY cost comes from the canonical registry via
+# _profile_cost(); latency/capability/tier are HSRGS's own learned heuristics and
+# stay local. The `gpt-4o` key was renamed to `gpt` because a profile key that is
+# itself a model id goes stale the moment that model is superseded — which is
+# exactly what happened.
 MODEL_PROFILES = {
-    "local": {"cost": 0.0, "latency": 0.1, "capability": 0.3, "tier": 0},
+    "local":      {"cost": 0.0, "latency": 0.1, "capability": 0.3, "tier": 0},
     "local-fast": {"cost": 0.0, "latency": 0.05, "capability": 0.2, "tier": 0},
-    "flash": {"cost": 0.075, "latency": 0.3, "capability": 0.5, "tier": 1},
-    "haiku": {"cost": _CENTRALIZED_PRICING.get("haiku", {}).get("input", 0.8), "latency": 0.4, "capability": 0.6, "tier": 2},
-    "gpt-mini": {"cost": 0.15, "latency": 0.35, "capability": 0.55, "tier": 2},
-    "sonnet": {"cost": _CENTRALIZED_PRICING.get("sonnet", {}).get("input", 3.0), "latency": 0.8, "capability": 0.85, "tier": 3},
-    "gpt-4o": {"cost": 2.5, "latency": 0.7, "capability": 0.82, "tier": 3},
-    "pro": {"cost": 1.25, "latency": 0.6, "capability": 0.75, "tier": 3},
-    "opus": {"cost": _CENTRALIZED_PRICING.get("opus", {}).get("input", 5.0), "latency": 1.5, "capability": 1.0, "tier": 4},
+    "flash":      {"cost": _profile_cost("flash", 0.30), "latency": 0.3, "capability": 0.5, "tier": 1},
+    "haiku":      {"cost": _profile_cost("haiku", 1.0), "latency": 0.4, "capability": 0.6, "tier": 2},
+    "gpt-mini":   {"cost": _profile_cost("gpt-mini", 0.75), "latency": 0.35, "capability": 0.55, "tier": 2},
+    "sonnet":     {"cost": _profile_cost("sonnet", 3.0), "latency": 0.8, "capability": 0.85, "tier": 3},
+    "gpt":        {"cost": _profile_cost("gpt", 2.50), "latency": 0.7, "capability": 0.82, "tier": 3},
+    "pro":        {"cost": _profile_cost("pro", 1.25), "latency": 0.6, "capability": 0.75, "tier": 3},
+    "opus":       {"cost": _profile_cost("opus", 5.0), "latency": 1.5, "capability": 1.0, "tier": 4},
 }
 
 
@@ -495,11 +559,30 @@ class PressureFieldSelector:
 
     def select(self,
                pressures: Dict[str, PressureField],
-               available_models: List[str]) -> Tuple[str, float]:
+               available_models: List[str],
+               use_vector_policy: bool = False,
+               diversity_bonus: float = 0.0,
+               diversity_temperature: float = 0.0,
+               seed: Optional[int] = None) -> Tuple[str, float]:
         """
-        Select model with minimum total pressure.
+        Select model with minimum total pressure (legacy scalar) or via
+        Pareto Vector Policy + Score Centering (arXiv:2605.22817 + arXiv:2609.20807)
+        when `use_vector_policy=True`.
         Returns (model, confidence).
         """
+        if use_vector_policy:
+            from vector_policy import vector_policy_select
+
+            decision = vector_policy_select(
+                pressures,
+                available_models,
+                self.weights,
+                diversity_bonus=diversity_bonus,
+                diversity_temperature=diversity_temperature,
+                seed=seed,
+            )
+            return decision.selected_model, decision.confidence
+
         valid = [(m, p) for m, p in pressures.items() if m in available_models]
         if not valid:
             return "sonnet", 0.5  # Fallback
