@@ -1,0 +1,1235 @@
+{
+  "audit_id": "audit-df693c3db1ad",
+  "content_sha256": "3ae2ba35d2a283a5c4828ad9cdc20fd8c910657cc0e320eb40d1be6c40b762f2",
+  "crypto_envelope": {
+    "alg": "Ed25519",
+    "attestation_level": "self_signed",
+    "key_id": "mlock-audit-ed25519",
+    "payload_sha256": "0ea64b0142ae1c450f7bab0b14a5d440c52f12f380d79305fd02661d511aa829",
+    "pqc_pub_key_ref": null,
+    "pqc_reserved_alg": "ML-DSA-65",
+    "pqc_sig": null,
+    "public_key_b64": "o/QZkuXJ3myRUG6WwShchX09CpXJqGxWcLofO1bW6Jc=",
+    "signature_b64": "vhLrF8yXlr4nhjyJr1R1guh06Nx+U43oefy2zUgXleDSJw+k0dEV0tx7oEeq/wSk4ZsT4JRlHe2DqmttCwG8CQ=="
+  },
+  "generated_at_utc": "2026-12-20T01:23:43.441093Z",
+  "pqc_reserved_alg": "ML-DSA-65",
+  "public_key_b64": "o/QZkuXJ3myRUG6WwShchX09CpXJqGxWcLofO1bW6Jc=",
+  "sample_count": 10,
+  "sample_receipts": [
+    {
+      "brier_residual": 0.25,
+      "crypto_envelope": {
+        "alg": "Ed25519",
+        "attestation_level": "self_signed",
+        "key_id": "mlock-audit-ed25519",
+        "payload_sha256": "115a34fd15bd080f85eac8feef8cf4cc528ede3517523794fed7b987a116ab96",
+        "pqc_pub_key_ref": null,
+        "pqc_reserved_alg": "ML-DSA-65",
+        "pqc_sig": null,
+        "public_key_b64": "o/QZkuXJ3myRUG6WwShchX09CpXJqGxWcLofO1bW6Jc=",
+        "signature_b64": "JHOBg/sb7cN2q6skt29SyRcFIFXBv8krYD/1ujof7GSlmFYGJ6CPBG6Ak2nMMSBqKhLRYZpMplfTT4K+BaZADA=="
+      },
+      "is_circular_self_label": false,
+      "receipt0": {
+        "action_digest": "0357b57916083ed58807e180b97b4fe4e378b493c589c4aecd753c61c9e376a4",
+        "action_type": "edit_to_exec",
+        "crypto_envelope": {
+          "alg": "Ed25519",
+          "attestation_level": "self_signed",
+          "key_id": "mlock-audit-ed25519",
+          "payload_sha256": "c5762d177e8a4725445bfb78d7866d1d78ab66e565d7af6b6f144c6cb199a829",
+          "pqc_pub_key_ref": null,
+          "pqc_reserved_alg": "ML-DSA-65",
+          "pqc_sig": null,
+          "public_key_b64": "o/QZkuXJ3myRUG6WwShchX09CpXJqGxWcLofO1bW6Jc=",
+          "signature_b64": "rJ2NZaij2hpY0vwH/zdvxPERMoCLmzY97gCK7xHR8miKU2iAp79wfpHB1AIc7yJ1tmGYoBsTzEPy8fMpNQAeDg=="
+        },
+        "lease_id": "lease-audit-df693c3db1ad",
+        "p_fail": 0.5,
+        "payload_summary": {
+          "call_gap": 1,
+          "edit_resource": "/frontier-alpha/b6af07fdfe86",
+          "pair_index": 0,
+          "repo": "frontier-alpha"
+        },
+        "receipt0_id": "r0-ses_03c7cbe82c7e-0000-e2b28721",
+        "record_type": "RECEIPT_0",
+        "schema_version": "metaventions.paired_receipt.v0.1",
+        "scope_and_non_leakage": {
+          "external_outcome_confirmed": false,
+          "proves_byte_commitment_only": true,
+          "proves_factual_truth": false,
+          "proves_no_data_exfiltration": false,
+          "raw_secrets_excluded": true
+        },
+        "session_id": "ses_03c7cbe82c7e",
+        "timestamp_utc": "2026-12-20T01:23:43.179686Z",
+        "witness_and_cosign": {
+          "attestation_level": "self_signed",
+          "caller_sig": null,
+          "executor_sig": "ed25519:mlock-audit-ed25519",
+          "external_anchor_ref": null,
+          "observer_sig": null,
+          "tee_quote_ref": null
+        }
+      },
+      "receipt1": {
+        "brier_residual": 0.25,
+        "crypto_envelope": {
+          "alg": "Ed25519",
+          "attestation_level": "self_signed",
+          "key_id": "mlock-audit-ed25519",
+          "payload_sha256": "f5a79cfee7666b98ed91142914f329dfb4a4f88dd10a911871b6c71102fd28fe",
+          "pqc_pub_key_ref": null,
+          "pqc_reserved_alg": "ML-DSA-65",
+          "pqc_sig": null,
+          "public_key_b64": "o/QZkuXJ3myRUG6WwShchX09CpXJqGxWcLofO1bW6Jc=",
+          "signature_b64": "PXYE0m6yi9tOc4kr++pVhNrsOwJWbIg8m0qv7md3tHenGIcdF82EMGR0YvJ8YnDN7KM5CVyeGDjCrFlCX9oLBQ=="
+        },
+        "external_outcome": 0,
+        "is_circular_self_label": false,
+        "oracle_source": "claude_tool_events_exec_outcome",
+        "outcome_label": "exec_pass",
+        "parent_receipt0_sha256": "586e2a5be71b9ae6078785f8743960e24df7269b25d9f29ef0cb711f00017c4c",
+        "receipt0_id": "r0-ses_03c7cbe82c7e-0000-e2b28721",
+        "receipt1_id": "r1-r0-ses_03c7cbe82c7e-0000-e2b28721-7e35a564",
+        "record_type": "RECEIPT_1",
+        "schema_version": "metaventions.paired_receipt.v0.1",
+        "scope_and_non_leakage": {
+          "external_outcome_confirmed": true,
+          "proves_byte_commitment_only": true,
+          "proves_factual_truth": false,
+          "proves_no_data_exfiltration": false,
+          "raw_secrets_excluded": true
+        },
+        "timestamp_utc": "2026-12-20T01:23:43.192956Z",
+        "witness_and_cosign": {
+          "attestation_level": "self_signed",
+          "caller_sig": null,
+          "executor_sig": "ed25519:mlock-audit-ed25519",
+          "external_anchor_ref": "pair_merkle:b92584325cd818e5:0",
+          "observer_sig": null,
+          "tee_quote_ref": null
+        }
+      },
+      "schema_version": "metaventions.paired_receipt.v0.1",
+      "scope_and_non_leakage": {
+        "external_outcome_confirmed": true,
+        "proves_byte_commitment_only": true,
+        "proves_factual_truth": false,
+        "proves_no_data_exfiltration": false,
+        "raw_secrets_excluded": true
+      },
+      "witness_and_cosign": {
+        "attestation_level": "self_signed",
+        "caller_sig": null,
+        "executor_sig": "ed25519:mlock-audit-ed25519",
+        "external_anchor_ref": "pair_merkle:b92584325cd818e5:0",
+        "observer_sig": null,
+        "tee_quote_ref": null
+      }
+    },
+    {
+      "brier_residual": 0.25,
+      "crypto_envelope": {
+        "alg": "Ed25519",
+        "attestation_level": "self_signed",
+        "key_id": "mlock-audit-ed25519",
+        "payload_sha256": "535e990940d4d651446f17d46c6f5e03f3880e6fe3b000d2d39314e2e5d71e57",
+        "pqc_pub_key_ref": null,
+        "pqc_reserved_alg": "ML-DSA-65",
+        "pqc_sig": null,
+        "public_key_b64": "o/QZkuXJ3myRUG6WwShchX09CpXJqGxWcLofO1bW6Jc=",
+        "signature_b64": "EFd6YqjiYkxUI0k41Hf3ty0BHHNiX0t7I5TTkFDN6NqQRri1IORI0Hqc6hSyXENo2hOHCnlJoyXQapn3tapkAA=="
+      },
+      "is_circular_self_label": false,
+      "receipt0": {
+        "action_digest": "7b2b34ea32ed9fcae9f705853c6a41a4eb6008f1829058c2be3288a432e3c57a",
+        "action_type": "edit_to_exec",
+        "crypto_envelope": {
+          "alg": "Ed25519",
+          "attestation_level": "self_signed",
+          "key_id": "mlock-audit-ed25519",
+          "payload_sha256": "f0fad1e2b802b2472a506313ce6c055aa1826c9ddb1f887f3ff2dbf18cf08e13",
+          "pqc_pub_key_ref": null,
+          "pqc_reserved_alg": "ML-DSA-65",
+          "pqc_sig": null,
+          "public_key_b64": "o/QZkuXJ3myRUG6WwShchX09CpXJqGxWcLofO1bW6Jc=",
+          "signature_b64": "6yy7mqh/JJO4A6WgpaE1SuKPSOgyN4GaWipNMaYE+yheWtImYuqw/noV7NlZpfDy3phlzwYNgEPtjCJFKKIODQ=="
+        },
+        "lease_id": "lease-audit-df693c3db1ad",
+        "p_fail": 0.5,
+        "payload_summary": {
+          "call_gap": 1,
+          "edit_resource": "/burstiness/ed77d7464f2a",
+          "pair_index": 131,
+          "repo": "burstiness"
+        },
+        "receipt0_id": "r0-ses_3dead8f1c8c0-0001-c5e905b1",
+        "record_type": "RECEIPT_0",
+        "schema_version": "metaventions.paired_receipt.v0.1",
+        "scope_and_non_leakage": {
+          "external_outcome_confirmed": false,
+          "proves_byte_commitment_only": true,
+          "proves_factual_truth": false,
+          "proves_no_data_exfiltration": false,
+          "raw_secrets_excluded": true
+        },
+        "session_id": "ses_3dead8f1c8c0",
+        "timestamp_utc": "2026-12-20T01:23:43.205704Z",
+        "witness_and_cosign": {
+          "attestation_level": "self_signed",
+          "caller_sig": null,
+          "executor_sig": "ed25519:mlock-audit-ed25519",
+          "external_anchor_ref": null,
+          "observer_sig": null,
+          "tee_quote_ref": null
+        }
+      },
+      "receipt1": {
+        "brier_residual": 0.25,
+        "crypto_envelope": {
+          "alg": "Ed25519",
+          "attestation_level": "self_signed",
+          "key_id": "mlock-audit-ed25519",
+          "payload_sha256": "ab92984d62f22580735be285f673c1581c6dab632377c47efb07f27c3509d29b",
+          "pqc_pub_key_ref": null,
+          "pqc_reserved_alg": "ML-DSA-65",
+          "pqc_sig": null,
+          "public_key_b64": "o/QZkuXJ3myRUG6WwShchX09CpXJqGxWcLofO1bW6Jc=",
+          "signature_b64": "N2sGREFFH3ol8PXqWriGXS3R+r56gY3BDk2aOPXAoCyn2iXivsc8d5JKTpGps5+U8H8d0r5eUHxz7NZOSTalCA=="
+        },
+        "external_outcome": 0,
+        "is_circular_self_label": false,
+        "oracle_source": "claude_tool_events_exec_outcome",
+        "outcome_label": "exec_pass",
+        "parent_receipt0_sha256": "77a7389d5d24f0f5389e7730c698590f4fcbfe48fb74e0d643adab424a0f1feb",
+        "receipt0_id": "r0-ses_3dead8f1c8c0-0001-c5e905b1",
+        "receipt1_id": "r1-r0-ses_3dead8f1c8c0-0001-c5e905b1-849682ba",
+        "record_type": "RECEIPT_1",
+        "schema_version": "metaventions.paired_receipt.v0.1",
+        "scope_and_non_leakage": {
+          "external_outcome_confirmed": true,
+          "proves_byte_commitment_only": true,
+          "proves_factual_truth": false,
+          "proves_no_data_exfiltration": false,
+          "raw_secrets_excluded": true
+        },
+        "timestamp_utc": "2026-12-20T01:23:43.219264Z",
+        "witness_and_cosign": {
+          "attestation_level": "self_signed",
+          "caller_sig": null,
+          "executor_sig": "ed25519:mlock-audit-ed25519",
+          "external_anchor_ref": "pair_merkle:b92584325cd818e5:131",
+          "observer_sig": null,
+          "tee_quote_ref": null
+        }
+      },
+      "schema_version": "metaventions.paired_receipt.v0.1",
+      "scope_and_non_leakage": {
+        "external_outcome_confirmed": true,
+        "proves_byte_commitment_only": true,
+        "proves_factual_truth": false,
+        "proves_no_data_exfiltration": false,
+        "raw_secrets_excluded": true
+      },
+      "witness_and_cosign": {
+        "attestation_level": "self_signed",
+        "caller_sig": null,
+        "executor_sig": "ed25519:mlock-audit-ed25519",
+        "external_anchor_ref": "pair_merkle:b92584325cd818e5:131",
+        "observer_sig": null,
+        "tee_quote_ref": null
+      }
+    },
+    {
+      "brier_residual": 0.25,
+      "crypto_envelope": {
+        "alg": "Ed25519",
+        "attestation_level": "self_signed",
+        "key_id": "mlock-audit-ed25519",
+        "payload_sha256": "667644cd2011b63b452ba9b8ae3a1e12a7e1ce833957ddca76ec94106bf48ceb",
+        "pqc_pub_key_ref": null,
+        "pqc_reserved_alg": "ML-DSA-65",
+        "pqc_sig": null,
+        "public_key_b64": "o/QZkuXJ3myRUG6WwShchX09CpXJqGxWcLofO1bW6Jc=",
+        "signature_b64": "g4+q7w6OGbTfZv+oTzDOK5Maj51U6YmmTDHQui8jvIZQZObrOPfU+aQOfj0lG9bvnEiCU/i9LevIfB/bjUgwDQ=="
+      },
+      "is_circular_self_label": false,
+      "receipt0": {
+        "action_digest": "0369f9cace511753d08d7fe0c5d3370053caf509a4a10dda6e50cb42de558549",
+        "action_type": "edit_to_exec",
+        "crypto_envelope": {
+          "alg": "Ed25519",
+          "attestation_level": "self_signed",
+          "key_id": "mlock-audit-ed25519",
+          "payload_sha256": "4e5ddbe8128a32b90f738a86e9b984f357a57ff0ecb80fc271cf7fe43335baaf",
+          "pqc_pub_key_ref": null,
+          "pqc_reserved_alg": "ML-DSA-65",
+          "pqc_sig": null,
+          "public_key_b64": "o/QZkuXJ3myRUG6WwShchX09CpXJqGxWcLofO1bW6Jc=",
+          "signature_b64": "VYb/4sUTjiCkLDyLrRMOByesXuCsshbXQ8ZWFGJKqkjMTRhQzIHn261P5p/Cy/idJmqS36CugIJa8VoSvzcNCQ=="
+        },
+        "lease_id": "lease-audit-df693c3db1ad",
+        "p_fail": 0.5,
+        "payload_summary": {
+          "call_gap": 2,
+          "edit_resource": "/friendlyface/9fe7bf36ec5a",
+          "pair_index": 262,
+          "repo": "friendlyface"
+        },
+        "receipt0_id": "r0-ses_6322ef53d562-0002-ad00ed45",
+        "record_type": "RECEIPT_0",
+        "schema_version": "metaventions.paired_receipt.v0.1",
+        "scope_and_non_leakage": {
+          "external_outcome_confirmed": false,
+          "proves_byte_commitment_only": true,
+          "proves_factual_truth": false,
+          "proves_no_data_exfiltration": false,
+          "raw_secrets_excluded": true
+        },
+        "session_id": "ses_6322ef53d562",
+        "timestamp_utc": "2026-12-20T01:23:43.232061Z",
+        "witness_and_cosign": {
+          "attestation_level": "self_signed",
+          "caller_sig": null,
+          "executor_sig": "ed25519:mlock-audit-ed25519",
+          "external_anchor_ref": null,
+          "observer_sig": null,
+          "tee_quote_ref": null
+        }
+      },
+      "receipt1": {
+        "brier_residual": 0.25,
+        "crypto_envelope": {
+          "alg": "Ed25519",
+          "attestation_level": "self_signed",
+          "key_id": "mlock-audit-ed25519",
+          "payload_sha256": "40057ec2b9cc87dadf4fcdff7a504f650e675f4cb95b7adaf7fc0a5c58566d50",
+          "pqc_pub_key_ref": null,
+          "pqc_reserved_alg": "ML-DSA-65",
+          "pqc_sig": null,
+          "public_key_b64": "o/QZkuXJ3myRUG6WwShchX09CpXJqGxWcLofO1bW6Jc=",
+          "signature_b64": "W+9P5GUMpW7ExxgAO41qq/0MgSuffMLl9jb025YW3KYTpDOvQfItvusjdwtyKtq7MDl758DGQtwBng6qfOFdAw=="
+        },
+        "external_outcome": 0,
+        "is_circular_self_label": false,
+        "oracle_source": "claude_tool_events_exec_outcome",
+        "outcome_label": "exec_pass",
+        "parent_receipt0_sha256": "cb1cdcdac6cfc9f476d48e5ff7074106a46a826d5ed0e0731134686639ef851f",
+        "receipt0_id": "r0-ses_6322ef53d562-0002-ad00ed45",
+        "receipt1_id": "r1-r0-ses_6322ef53d562-0002-ad00ed45-a9ef71cf",
+        "record_type": "RECEIPT_1",
+        "schema_version": "metaventions.paired_receipt.v0.1",
+        "scope_and_non_leakage": {
+          "external_outcome_confirmed": true,
+          "proves_byte_commitment_only": true,
+          "proves_factual_truth": false,
+          "proves_no_data_exfiltration": false,
+          "raw_secrets_excluded": true
+        },
+        "timestamp_utc": "2026-12-20T01:23:43.244664Z",
+        "witness_and_cosign": {
+          "attestation_level": "self_signed",
+          "caller_sig": null,
+          "executor_sig": "ed25519:mlock-audit-ed25519",
+          "external_anchor_ref": "pair_merkle:b92584325cd818e5:262",
+          "observer_sig": null,
+          "tee_quote_ref": null
+        }
+      },
+      "schema_version": "metaventions.paired_receipt.v0.1",
+      "scope_and_non_leakage": {
+        "external_outcome_confirmed": true,
+        "proves_byte_commitment_only": true,
+        "proves_factual_truth": false,
+        "proves_no_data_exfiltration": false,
+        "raw_secrets_excluded": true
+      },
+      "witness_and_cosign": {
+        "attestation_level": "self_signed",
+        "caller_sig": null,
+        "executor_sig": "ed25519:mlock-audit-ed25519",
+        "external_anchor_ref": "pair_merkle:b92584325cd818e5:262",
+        "observer_sig": null,
+        "tee_quote_ref": null
+      }
+    },
+    {
+      "brier_residual": 0.25,
+      "crypto_envelope": {
+        "alg": "Ed25519",
+        "attestation_level": "self_signed",
+        "key_id": "mlock-audit-ed25519",
+        "payload_sha256": "94e195232a9013d5e4748885fdcd8432f5addf081481b8354c666724ff0dd029",
+        "pqc_pub_key_ref": null,
+        "pqc_reserved_alg": "ML-DSA-65",
+        "pqc_sig": null,
+        "public_key_b64": "o/QZkuXJ3myRUG6WwShchX09CpXJqGxWcLofO1bW6Jc=",
+        "signature_b64": "Bw3R1yMhOViYUroHFJJ7JcfM5sAUVTGIFHK1gtK05rLs4mJQajTn/nodxRHFO6Q0BFxAorG0VPl8+KULsbpzBA=="
+      },
+      "is_circular_self_label": false,
+      "receipt0": {
+        "action_digest": "2d6640d23005e989dfd9ce7164a722e54e1e705040bce09fd5e8b843a81a6eb8",
+        "action_type": "edit_to_exec",
+        "crypto_envelope": {
+          "alg": "Ed25519",
+          "attestation_level": "self_signed",
+          "key_id": "mlock-audit-ed25519",
+          "payload_sha256": "05c24223ce6d5811c9aec9a3d6a10cf8b034445b0d427ff278f9fc21c9aa1dfd",
+          "pqc_pub_key_ref": null,
+          "pqc_reserved_alg": "ML-DSA-65",
+          "pqc_sig": null,
+          "public_key_b64": "o/QZkuXJ3myRUG6WwShchX09CpXJqGxWcLofO1bW6Jc=",
+          "signature_b64": "ppjVdD0Qx4n3bNUXSL+DMQJQIEHsja4Ho59PdTyr5tWbS2Ph/e6xvAaNTyHBfvLP6/yorkx/rPFi60LzML21BA=="
+        },
+        "lease_id": "lease-audit-df693c3db1ad",
+        "p_fail": 0.5,
+        "payload_summary": {
+          "call_gap": 1,
+          "edit_resource": "/burstiness/1ab888ae8d3b",
+          "pair_index": 393,
+          "repo": "burstiness"
+        },
+        "receipt0_id": "r0-ses_6f7b959d6c4e-0003-cc253275",
+        "record_type": "RECEIPT_0",
+        "schema_version": "metaventions.paired_receipt.v0.1",
+        "scope_and_non_leakage": {
+          "external_outcome_confirmed": false,
+          "proves_byte_commitment_only": true,
+          "proves_factual_truth": false,
+          "proves_no_data_exfiltration": false,
+          "raw_secrets_excluded": true
+        },
+        "session_id": "ses_6f7b959d6c4e",
+        "timestamp_utc": "2026-12-20T01:23:43.258867Z",
+        "witness_and_cosign": {
+          "attestation_level": "self_signed",
+          "caller_sig": null,
+          "executor_sig": "ed25519:mlock-audit-ed25519",
+          "external_anchor_ref": null,
+          "observer_sig": null,
+          "tee_quote_ref": null
+        }
+      },
+      "receipt1": {
+        "brier_residual": 0.25,
+        "crypto_envelope": {
+          "alg": "Ed25519",
+          "attestation_level": "self_signed",
+          "key_id": "mlock-audit-ed25519",
+          "payload_sha256": "5384c67b727f9e5dc726b632b4e83662057d1f99a3708893eb1cf6020022d6b2",
+          "pqc_pub_key_ref": null,
+          "pqc_reserved_alg": "ML-DSA-65",
+          "pqc_sig": null,
+          "public_key_b64": "o/QZkuXJ3myRUG6WwShchX09CpXJqGxWcLofO1bW6Jc=",
+          "signature_b64": "vuPjY3RaH4dmOhLUEYTde1M9/JaVWRA3pSeUBrm2fEvl8kRUn7PiRyLZP4AcKmlZ9rYJVEmVOIPvGyNzQmflDQ=="
+        },
+        "external_outcome": 0,
+        "is_circular_self_label": false,
+        "oracle_source": "claude_tool_events_exec_outcome",
+        "outcome_label": "exec_pass",
+        "parent_receipt0_sha256": "487eed41bad8b5ca0e0b374fb6950168276c29bfe8d7d39fd22ed7372b0a5fc2",
+        "receipt0_id": "r0-ses_6f7b959d6c4e-0003-cc253275",
+        "receipt1_id": "r1-r0-ses_6f7b959d6c4e-0003-cc253275-66c3b139",
+        "record_type": "RECEIPT_1",
+        "schema_version": "metaventions.paired_receipt.v0.1",
+        "scope_and_non_leakage": {
+          "external_outcome_confirmed": true,
+          "proves_byte_commitment_only": true,
+          "proves_factual_truth": false,
+          "proves_no_data_exfiltration": false,
+          "raw_secrets_excluded": true
+        },
+        "timestamp_utc": "2026-12-20T01:23:43.274393Z",
+        "witness_and_cosign": {
+          "attestation_level": "self_signed",
+          "caller_sig": null,
+          "executor_sig": "ed25519:mlock-audit-ed25519",
+          "external_anchor_ref": "pair_merkle:b92584325cd818e5:393",
+          "observer_sig": null,
+          "tee_quote_ref": null
+        }
+      },
+      "schema_version": "metaventions.paired_receipt.v0.1",
+      "scope_and_non_leakage": {
+        "external_outcome_confirmed": true,
+        "proves_byte_commitment_only": true,
+        "proves_factual_truth": false,
+        "proves_no_data_exfiltration": false,
+        "raw_secrets_excluded": true
+      },
+      "witness_and_cosign": {
+        "attestation_level": "self_signed",
+        "caller_sig": null,
+        "executor_sig": "ed25519:mlock-audit-ed25519",
+        "external_anchor_ref": "pair_merkle:b92584325cd818e5:393",
+        "observer_sig": null,
+        "tee_quote_ref": null
+      }
+    },
+    {
+      "brier_residual": 0.25,
+      "crypto_envelope": {
+        "alg": "Ed25519",
+        "attestation_level": "self_signed",
+        "key_id": "mlock-audit-ed25519",
+        "payload_sha256": "31692a605c5c3b57cc76cb058cd62ab7cf9ee80b480c0891a26a79fbae721982",
+        "pqc_pub_key_ref": null,
+        "pqc_reserved_alg": "ML-DSA-65",
+        "pqc_sig": null,
+        "public_key_b64": "o/QZkuXJ3myRUG6WwShchX09CpXJqGxWcLofO1bW6Jc=",
+        "signature_b64": "MKyWyMYa1wP++F4AITuTfD9h4Eafpk/AUrxFSgmAGjheAsD8pytHV/Z/HsyMdUUxG1De0f2x2sKCfX3N6UgUAw=="
+      },
+      "is_circular_self_label": false,
+      "receipt0": {
+        "action_digest": "4cf07b77afd7daecd54115449d6ddb59c848311b499457efa780da72df1b485a",
+        "action_type": "edit_to_exec",
+        "crypto_envelope": {
+          "alg": "Ed25519",
+          "attestation_level": "self_signed",
+          "key_id": "mlock-audit-ed25519",
+          "payload_sha256": "73b7fbf60f99247960475e1f49b5bc587450e87c2439b6caeeeb89b53926a23d",
+          "pqc_pub_key_ref": null,
+          "pqc_reserved_alg": "ML-DSA-65",
+          "pqc_sig": null,
+          "public_key_b64": "o/QZkuXJ3myRUG6WwShchX09CpXJqGxWcLofO1bW6Jc=",
+          "signature_b64": "UTS7k1tRGnVER3nchFV4YLl22OjWM0owhHB9jHq+YiDFzaL8ZMR+4d7CIG5XuNL4/SvoQRg9YqyEMbw9nrI/Cw=="
+        },
+        "lease_id": "lease-audit-df693c3db1ad",
+        "p_fail": 0.5,
+        "payload_summary": {
+          "call_gap": 1,
+          "edit_resource": "/frontier-alpha/0ed874034c4b",
+          "pair_index": 524,
+          "repo": "frontier-alpha"
+        },
+        "receipt0_id": "r0-ses_7829037c79cd-0004-43c2112c",
+        "record_type": "RECEIPT_0",
+        "schema_version": "metaventions.paired_receipt.v0.1",
+        "scope_and_non_leakage": {
+          "external_outcome_confirmed": false,
+          "proves_byte_commitment_only": true,
+          "proves_factual_truth": false,
+          "proves_no_data_exfiltration": false,
+          "raw_secrets_excluded": true
+        },
+        "session_id": "ses_7829037c79cd",
+        "timestamp_utc": "2026-12-20T01:23:43.287030Z",
+        "witness_and_cosign": {
+          "attestation_level": "self_signed",
+          "caller_sig": null,
+          "executor_sig": "ed25519:mlock-audit-ed25519",
+          "external_anchor_ref": null,
+          "observer_sig": null,
+          "tee_quote_ref": null
+        }
+      },
+      "receipt1": {
+        "brier_residual": 0.25,
+        "crypto_envelope": {
+          "alg": "Ed25519",
+          "attestation_level": "self_signed",
+          "key_id": "mlock-audit-ed25519",
+          "payload_sha256": "193de131f16b8e99b3417120e8eec109d14d87a4267db6cee486f940d1677f51",
+          "pqc_pub_key_ref": null,
+          "pqc_reserved_alg": "ML-DSA-65",
+          "pqc_sig": null,
+          "public_key_b64": "o/QZkuXJ3myRUG6WwShchX09CpXJqGxWcLofO1bW6Jc=",
+          "signature_b64": "j2mNBBsenaRZgiwRFmWTdCT28aFu0EPZlJkEXaU9Waud7rZoMEZiwkJg+fhXsS3rXY/wGyAaqfhk5vSpYo6BCg=="
+        },
+        "external_outcome": 0,
+        "is_circular_self_label": false,
+        "oracle_source": "claude_tool_events_exec_outcome",
+        "outcome_label": "exec_pass",
+        "parent_receipt0_sha256": "c5ac3a27001124aacd8ddb21172cc09f7ed19ba4702212a53fc44a0cf0d2b759",
+        "receipt0_id": "r0-ses_7829037c79cd-0004-43c2112c",
+        "receipt1_id": "r1-r0-ses_7829037c79cd-0004-43c2112c-bc5783ad",
+        "record_type": "RECEIPT_1",
+        "schema_version": "metaventions.paired_receipt.v0.1",
+        "scope_and_non_leakage": {
+          "external_outcome_confirmed": true,
+          "proves_byte_commitment_only": true,
+          "proves_factual_truth": false,
+          "proves_no_data_exfiltration": false,
+          "raw_secrets_excluded": true
+        },
+        "timestamp_utc": "2026-12-20T01:23:43.299863Z",
+        "witness_and_cosign": {
+          "attestation_level": "self_signed",
+          "caller_sig": null,
+          "executor_sig": "ed25519:mlock-audit-ed25519",
+          "external_anchor_ref": "pair_merkle:b92584325cd818e5:524",
+          "observer_sig": null,
+          "tee_quote_ref": null
+        }
+      },
+      "schema_version": "metaventions.paired_receipt.v0.1",
+      "scope_and_non_leakage": {
+        "external_outcome_confirmed": true,
+        "proves_byte_commitment_only": true,
+        "proves_factual_truth": false,
+        "proves_no_data_exfiltration": false,
+        "raw_secrets_excluded": true
+      },
+      "witness_and_cosign": {
+        "attestation_level": "self_signed",
+        "caller_sig": null,
+        "executor_sig": "ed25519:mlock-audit-ed25519",
+        "external_anchor_ref": "pair_merkle:b92584325cd818e5:524",
+        "observer_sig": null,
+        "tee_quote_ref": null
+      }
+    },
+    {
+      "brier_residual": 0.25,
+      "crypto_envelope": {
+        "alg": "Ed25519",
+        "attestation_level": "self_signed",
+        "key_id": "mlock-audit-ed25519",
+        "payload_sha256": "07e5c56ffb5f92e1c511950503d980681e8421d4e551c0beda5f444245fe574a",
+        "pqc_pub_key_ref": null,
+        "pqc_reserved_alg": "ML-DSA-65",
+        "pqc_sig": null,
+        "public_key_b64": "o/QZkuXJ3myRUG6WwShchX09CpXJqGxWcLofO1bW6Jc=",
+        "signature_b64": "cXnho7bcR8kCKgNRT5YnMJcisIBatiGOAXZCcjURFqO16AoZru20O0H9q+ntG2I0Gw5B70DoYv4ZKQ2KDT0yAg=="
+      },
+      "is_circular_self_label": false,
+      "receipt0": {
+        "action_digest": "106e802513502e6850fe46c669e1402462b8421903f21c037f8f95a5ad327b87",
+        "action_type": "write_to_exec",
+        "crypto_envelope": {
+          "alg": "Ed25519",
+          "attestation_level": "self_signed",
+          "key_id": "mlock-audit-ed25519",
+          "payload_sha256": "d6f1bbded146b305146f034d8e5cd351a1c740d2e8d9cf3753937c11d326aa6e",
+          "pqc_pub_key_ref": null,
+          "pqc_reserved_alg": "ML-DSA-65",
+          "pqc_sig": null,
+          "public_key_b64": "o/QZkuXJ3myRUG6WwShchX09CpXJqGxWcLofO1bW6Jc=",
+          "signature_b64": "99T/bgBrlJOI65l7aJtqg1pGmnqkw4YQBhJfTszUmQcAdQx6pOR2mvhQPDB0GaTwHogPUGzhRFIVrPNtlBd4Dg=="
+        },
+        "lease_id": "lease-audit-df693c3db1ad",
+        "p_fail": 0.5,
+        "payload_summary": {
+          "call_gap": 1,
+          "edit_resource": "/researchgravity/4a66e57b89ed",
+          "pair_index": 655,
+          "repo": "researchgravity"
+        },
+        "receipt0_id": "r0-ses_9080d4a57e99-0005-56ece198",
+        "record_type": "RECEIPT_0",
+        "schema_version": "metaventions.paired_receipt.v0.1",
+        "scope_and_non_leakage": {
+          "external_outcome_confirmed": false,
+          "proves_byte_commitment_only": true,
+          "proves_factual_truth": false,
+          "proves_no_data_exfiltration": false,
+          "raw_secrets_excluded": true
+        },
+        "session_id": "ses_9080d4a57e99",
+        "timestamp_utc": "2026-12-20T01:23:43.312393Z",
+        "witness_and_cosign": {
+          "attestation_level": "self_signed",
+          "caller_sig": null,
+          "executor_sig": "ed25519:mlock-audit-ed25519",
+          "external_anchor_ref": null,
+          "observer_sig": null,
+          "tee_quote_ref": null
+        }
+      },
+      "receipt1": {
+        "brier_residual": 0.25,
+        "crypto_envelope": {
+          "alg": "Ed25519",
+          "attestation_level": "self_signed",
+          "key_id": "mlock-audit-ed25519",
+          "payload_sha256": "aeefd4d504284cb17698ab94d9c6be6883de7a8e740df1081da990655b321359",
+          "pqc_pub_key_ref": null,
+          "pqc_reserved_alg": "ML-DSA-65",
+          "pqc_sig": null,
+          "public_key_b64": "o/QZkuXJ3myRUG6WwShchX09CpXJqGxWcLofO1bW6Jc=",
+          "signature_b64": "8aswnWia5I9LP3kortQQjEL/i82/Mg9UJtuKeJ6/S8EewarGGHLwXTCAbEFbqsRyv8XGuwgG58SrqWC+eOyYAQ=="
+        },
+        "external_outcome": 0,
+        "is_circular_self_label": false,
+        "oracle_source": "claude_tool_events_exec_outcome",
+        "outcome_label": "exec_pass",
+        "parent_receipt0_sha256": "056d1f7692263a2553513080bafd1bcdff34ee1110ef21afbf494eb60692e730",
+        "receipt0_id": "r0-ses_9080d4a57e99-0005-56ece198",
+        "receipt1_id": "r1-r0-ses_9080d4a57e99-0005-56ece198-f756c2eb",
+        "record_type": "RECEIPT_1",
+        "schema_version": "metaventions.paired_receipt.v0.1",
+        "scope_and_non_leakage": {
+          "external_outcome_confirmed": true,
+          "proves_byte_commitment_only": true,
+          "proves_factual_truth": false,
+          "proves_no_data_exfiltration": false,
+          "raw_secrets_excluded": true
+        },
+        "timestamp_utc": "2026-12-20T01:23:43.325100Z",
+        "witness_and_cosign": {
+          "attestation_level": "self_signed",
+          "caller_sig": null,
+          "executor_sig": "ed25519:mlock-audit-ed25519",
+          "external_anchor_ref": "pair_merkle:b92584325cd818e5:655",
+          "observer_sig": null,
+          "tee_quote_ref": null
+        }
+      },
+      "schema_version": "metaventions.paired_receipt.v0.1",
+      "scope_and_non_leakage": {
+        "external_outcome_confirmed": true,
+        "proves_byte_commitment_only": true,
+        "proves_factual_truth": false,
+        "proves_no_data_exfiltration": false,
+        "raw_secrets_excluded": true
+      },
+      "witness_and_cosign": {
+        "attestation_level": "self_signed",
+        "caller_sig": null,
+        "executor_sig": "ed25519:mlock-audit-ed25519",
+        "external_anchor_ref": "pair_merkle:b92584325cd818e5:655",
+        "observer_sig": null,
+        "tee_quote_ref": null
+      }
+    },
+    {
+      "brier_residual": 0.25,
+      "crypto_envelope": {
+        "alg": "Ed25519",
+        "attestation_level": "self_signed",
+        "key_id": "mlock-audit-ed25519",
+        "payload_sha256": "c5c980f1ac45d0b73012975b4c9326813962c78efd475bc491c4c1efbb0acee8",
+        "pqc_pub_key_ref": null,
+        "pqc_reserved_alg": "ML-DSA-65",
+        "pqc_sig": null,
+        "public_key_b64": "o/QZkuXJ3myRUG6WwShchX09CpXJqGxWcLofO1bW6Jc=",
+        "signature_b64": "kSjZVC7OKg1QC6uIfb6Iq9Irdeaem7a7YHW9ximxgk6FLCEHJeHSNkZEgj5KYoZAKEdUsST6gt5/KVle3IHnDw=="
+      },
+      "is_circular_self_label": false,
+      "receipt0": {
+        "action_digest": "0420faec1ed3cd110a47ed06680452c1f03fdca15fe5987aea76036b6988b27b",
+        "action_type": "write_to_exec",
+        "crypto_envelope": {
+          "alg": "Ed25519",
+          "attestation_level": "self_signed",
+          "key_id": "mlock-audit-ed25519",
+          "payload_sha256": "8cf03952b61fa297870faddefa246747a291458df8a4bbe2208474bba87e4f74",
+          "pqc_pub_key_ref": null,
+          "pqc_reserved_alg": "ML-DSA-65",
+          "pqc_sig": null,
+          "public_key_b64": "o/QZkuXJ3myRUG6WwShchX09CpXJqGxWcLofO1bW6Jc=",
+          "signature_b64": "krgPy0NC1d+FVcQmEaCvLFCTzCKwpu/jUIrvUrVSTSxBgz33MkRhuMzyc5hygXsw4LcwXSRyd6ceIKWxP78ICA=="
+        },
+        "lease_id": "lease-audit-df693c3db1ad",
+        "p_fail": 0.5,
+        "payload_summary": {
+          "call_gap": 1,
+          "edit_resource": "/researchgravity/44155e4b7c1c",
+          "pair_index": 786,
+          "repo": "researchgravity"
+        },
+        "receipt0_id": "r0-ses_a4f2e3b24e22-0006-b4c2d8c0",
+        "record_type": "RECEIPT_0",
+        "schema_version": "metaventions.paired_receipt.v0.1",
+        "scope_and_non_leakage": {
+          "external_outcome_confirmed": false,
+          "proves_byte_commitment_only": true,
+          "proves_factual_truth": false,
+          "proves_no_data_exfiltration": false,
+          "raw_secrets_excluded": true
+        },
+        "session_id": "ses_a4f2e3b24e22",
+        "timestamp_utc": "2026-12-20T01:23:43.337806Z",
+        "witness_and_cosign": {
+          "attestation_level": "self_signed",
+          "caller_sig": null,
+          "executor_sig": "ed25519:mlock-audit-ed25519",
+          "external_anchor_ref": null,
+          "observer_sig": null,
+          "tee_quote_ref": null
+        }
+      },
+      "receipt1": {
+        "brier_residual": 0.25,
+        "crypto_envelope": {
+          "alg": "Ed25519",
+          "attestation_level": "self_signed",
+          "key_id": "mlock-audit-ed25519",
+          "payload_sha256": "1a76d6a287ed75be32c6acff948b6b2d5f314ca5074c6fde99cbb3c071cb3c04",
+          "pqc_pub_key_ref": null,
+          "pqc_reserved_alg": "ML-DSA-65",
+          "pqc_sig": null,
+          "public_key_b64": "o/QZkuXJ3myRUG6WwShchX09CpXJqGxWcLofO1bW6Jc=",
+          "signature_b64": "AELkl9IgArC28UNy8DbUyujyP7fNtpiN/K2xXj4WYq0Dhd55cRRO/t7NrCdolMhfshRYjHMEkXH+nptHVahCDg=="
+        },
+        "external_outcome": 0,
+        "is_circular_self_label": false,
+        "oracle_source": "claude_tool_events_exec_outcome",
+        "outcome_label": "exec_pass",
+        "parent_receipt0_sha256": "199d1dfa184604aae9ebbd5a4da8f6332d661277807aa294e13ff63c4f513355",
+        "receipt0_id": "r0-ses_a4f2e3b24e22-0006-b4c2d8c0",
+        "receipt1_id": "r1-r0-ses_a4f2e3b24e22-0006-b4c2d8c0-ff8b914d",
+        "record_type": "RECEIPT_1",
+        "schema_version": "metaventions.paired_receipt.v0.1",
+        "scope_and_non_leakage": {
+          "external_outcome_confirmed": true,
+          "proves_byte_commitment_only": true,
+          "proves_factual_truth": false,
+          "proves_no_data_exfiltration": false,
+          "raw_secrets_excluded": true
+        },
+        "timestamp_utc": "2026-12-20T01:23:43.350517Z",
+        "witness_and_cosign": {
+          "attestation_level": "self_signed",
+          "caller_sig": null,
+          "executor_sig": "ed25519:mlock-audit-ed25519",
+          "external_anchor_ref": "pair_merkle:b92584325cd818e5:786",
+          "observer_sig": null,
+          "tee_quote_ref": null
+        }
+      },
+      "schema_version": "metaventions.paired_receipt.v0.1",
+      "scope_and_non_leakage": {
+        "external_outcome_confirmed": true,
+        "proves_byte_commitment_only": true,
+        "proves_factual_truth": false,
+        "proves_no_data_exfiltration": false,
+        "raw_secrets_excluded": true
+      },
+      "witness_and_cosign": {
+        "attestation_level": "self_signed",
+        "caller_sig": null,
+        "executor_sig": "ed25519:mlock-audit-ed25519",
+        "external_anchor_ref": "pair_merkle:b92584325cd818e5:786",
+        "observer_sig": null,
+        "tee_quote_ref": null
+      }
+    },
+    {
+      "brier_residual": 0.25,
+      "crypto_envelope": {
+        "alg": "Ed25519",
+        "attestation_level": "self_signed",
+        "key_id": "mlock-audit-ed25519",
+        "payload_sha256": "2a7c340302760aab67ddf173b862a1621401d9aa3888698e4bb23fe2104cb668",
+        "pqc_pub_key_ref": null,
+        "pqc_reserved_alg": "ML-DSA-65",
+        "pqc_sig": null,
+        "public_key_b64": "o/QZkuXJ3myRUG6WwShchX09CpXJqGxWcLofO1bW6Jc=",
+        "signature_b64": "ZJa5/GZBrhUUMa/lxhN8xySogn2Yb1ERkIDQV2hx9XTbdSL8oJLuLSHhqIWjmTwnuew7RQzwqQBXcErnEVoXCA=="
+      },
+      "is_circular_self_label": false,
+      "receipt0": {
+        "action_digest": "4eb588350930c06aaa33c857b99e08b4d560a6d9db520e87c9d405382cc41701",
+        "action_type": "edit_to_exec",
+        "crypto_envelope": {
+          "alg": "Ed25519",
+          "attestation_level": "self_signed",
+          "key_id": "mlock-audit-ed25519",
+          "payload_sha256": "bba5082436c675303eda34b7ad375fb6f87c9309e0cb373598ca6a763c099cfa",
+          "pqc_pub_key_ref": null,
+          "pqc_reserved_alg": "ML-DSA-65",
+          "pqc_sig": null,
+          "public_key_b64": "o/QZkuXJ3myRUG6WwShchX09CpXJqGxWcLofO1bW6Jc=",
+          "signature_b64": "C+dVdzRHTd77RQ+GYZ60CRqMltFDHJwbKdlExce+Oe1uMqfHwYaG59YJJmti3Skdrcwh+EcF1SRtUOW05mxRBA=="
+        },
+        "lease_id": "lease-audit-df693c3db1ad",
+        "p_fail": 0.5,
+        "payload_summary": {
+          "call_gap": 1,
+          "edit_resource": "/metaventions/82bcb50a9563",
+          "pair_index": 917,
+          "repo": "metaventions"
+        },
+        "receipt0_id": "r0-ses_b25489ed21aa-0007-d809b97b",
+        "record_type": "RECEIPT_0",
+        "schema_version": "metaventions.paired_receipt.v0.1",
+        "scope_and_non_leakage": {
+          "external_outcome_confirmed": false,
+          "proves_byte_commitment_only": true,
+          "proves_factual_truth": false,
+          "proves_no_data_exfiltration": false,
+          "raw_secrets_excluded": true
+        },
+        "session_id": "ses_b25489ed21aa",
+        "timestamp_utc": "2026-12-20T01:23:43.362904Z",
+        "witness_and_cosign": {
+          "attestation_level": "self_signed",
+          "caller_sig": null,
+          "executor_sig": "ed25519:mlock-audit-ed25519",
+          "external_anchor_ref": null,
+          "observer_sig": null,
+          "tee_quote_ref": null
+        }
+      },
+      "receipt1": {
+        "brier_residual": 0.25,
+        "crypto_envelope": {
+          "alg": "Ed25519",
+          "attestation_level": "self_signed",
+          "key_id": "mlock-audit-ed25519",
+          "payload_sha256": "11dee6e55f6b734bb691ad4813d6e9762e17bed1ee6a304478dfeeeea16bb4b7",
+          "pqc_pub_key_ref": null,
+          "pqc_reserved_alg": "ML-DSA-65",
+          "pqc_sig": null,
+          "public_key_b64": "o/QZkuXJ3myRUG6WwShchX09CpXJqGxWcLofO1bW6Jc=",
+          "signature_b64": "g/hWhf++bs36S/oCEnNMoTVzPTX/mRa8D0C1zc6ZGmNie6WP8EIi2Cz8dBwjEPqamF0518U939nk4aGcM16DAA=="
+        },
+        "external_outcome": 0,
+        "is_circular_self_label": false,
+        "oracle_source": "claude_tool_events_exec_outcome",
+        "outcome_label": "exec_pass",
+        "parent_receipt0_sha256": "06560f8da938ee3af1e6d152eeb462d2ba754fe3d88661c3b3a3e4002739e1bc",
+        "receipt0_id": "r0-ses_b25489ed21aa-0007-d809b97b",
+        "receipt1_id": "r1-r0-ses_b25489ed21aa-0007-d809b97b-e43da1a2",
+        "record_type": "RECEIPT_1",
+        "schema_version": "metaventions.paired_receipt.v0.1",
+        "scope_and_non_leakage": {
+          "external_outcome_confirmed": true,
+          "proves_byte_commitment_only": true,
+          "proves_factual_truth": false,
+          "proves_no_data_exfiltration": false,
+          "raw_secrets_excluded": true
+        },
+        "timestamp_utc": "2026-12-20T01:23:43.375724Z",
+        "witness_and_cosign": {
+          "attestation_level": "self_signed",
+          "caller_sig": null,
+          "executor_sig": "ed25519:mlock-audit-ed25519",
+          "external_anchor_ref": "pair_merkle:b92584325cd818e5:917",
+          "observer_sig": null,
+          "tee_quote_ref": null
+        }
+      },
+      "schema_version": "metaventions.paired_receipt.v0.1",
+      "scope_and_non_leakage": {
+        "external_outcome_confirmed": true,
+        "proves_byte_commitment_only": true,
+        "proves_factual_truth": false,
+        "proves_no_data_exfiltration": false,
+        "raw_secrets_excluded": true
+      },
+      "witness_and_cosign": {
+        "attestation_level": "self_signed",
+        "caller_sig": null,
+        "executor_sig": "ed25519:mlock-audit-ed25519",
+        "external_anchor_ref": "pair_merkle:b92584325cd818e5:917",
+        "observer_sig": null,
+        "tee_quote_ref": null
+      }
+    },
+    {
+      "brier_residual": 0.25,
+      "crypto_envelope": {
+        "alg": "Ed25519",
+        "attestation_level": "self_signed",
+        "key_id": "mlock-audit-ed25519",
+        "payload_sha256": "2e337b152fe65d83b04767d03c0daa88dfcb96e5c041756e211e34d82811e8d5",
+        "pqc_pub_key_ref": null,
+        "pqc_reserved_alg": "ML-DSA-65",
+        "pqc_sig": null,
+        "public_key_b64": "o/QZkuXJ3myRUG6WwShchX09CpXJqGxWcLofO1bW6Jc=",
+        "signature_b64": "jwpx88sLErJL7zQNhgS16H9X7fbV34KhMihtEA8IpkVEm2h/yAhFX/VXih4g0BrSPJ6tBoH0EGzqdlCBLSl3Aw=="
+      },
+      "is_circular_self_label": false,
+      "receipt0": {
+        "action_digest": "a08373325d804a3911b034819a8e7119a2649af6ab8f5baab5e1895870fd0fe6",
+        "action_type": "edit_to_exec",
+        "crypto_envelope": {
+          "alg": "Ed25519",
+          "attestation_level": "self_signed",
+          "key_id": "mlock-audit-ed25519",
+          "payload_sha256": "e0ac02e8eb027437a54446be665007f0c5a8c9cdb4ce03c5ea7ac15bd7af1b88",
+          "pqc_pub_key_ref": null,
+          "pqc_reserved_alg": "ML-DSA-65",
+          "pqc_sig": null,
+          "public_key_b64": "o/QZkuXJ3myRUG6WwShchX09CpXJqGxWcLofO1bW6Jc=",
+          "signature_b64": "HcXm04c3mt+Xn9jRSMLUSn/y9jUMpU1d5Rxc0QUw2J34UXDxlTJS7mXjrRkzcxYoSHNxfl07pENm3/m692YWDg=="
+        },
+        "lease_id": "lease-audit-df693c3db1ad",
+        "p_fail": 0.5,
+        "payload_summary": {
+          "call_gap": 1,
+          "edit_resource": "/frontier-alpha/4a2450f7ca46",
+          "pair_index": 1048,
+          "repo": "frontier-alpha"
+        },
+        "receipt0_id": "r0-ses_d105ea4c801e-0008-ab57d842",
+        "record_type": "RECEIPT_0",
+        "schema_version": "metaventions.paired_receipt.v0.1",
+        "scope_and_non_leakage": {
+          "external_outcome_confirmed": false,
+          "proves_byte_commitment_only": true,
+          "proves_factual_truth": false,
+          "proves_no_data_exfiltration": false,
+          "raw_secrets_excluded": true
+        },
+        "session_id": "ses_d105ea4c801e",
+        "timestamp_utc": "2026-12-20T01:23:43.388480Z",
+        "witness_and_cosign": {
+          "attestation_level": "self_signed",
+          "caller_sig": null,
+          "executor_sig": "ed25519:mlock-audit-ed25519",
+          "external_anchor_ref": null,
+          "observer_sig": null,
+          "tee_quote_ref": null
+        }
+      },
+      "receipt1": {
+        "brier_residual": 0.25,
+        "crypto_envelope": {
+          "alg": "Ed25519",
+          "attestation_level": "self_signed",
+          "key_id": "mlock-audit-ed25519",
+          "payload_sha256": "6fce8efb45442553c4af57290ecd598fcc757f8ee1a5fc52c3b574bb8f84a22d",
+          "pqc_pub_key_ref": null,
+          "pqc_reserved_alg": "ML-DSA-65",
+          "pqc_sig": null,
+          "public_key_b64": "o/QZkuXJ3myRUG6WwShchX09CpXJqGxWcLofO1bW6Jc=",
+          "signature_b64": "TnJZhUff77lPkCDiSKrueJIy87tLuW0QWR701ouCiYkpq+1RcKcPPeUm8sjV6K19cKv1gWlu2QTGre0YVtePCA=="
+        },
+        "external_outcome": 0,
+        "is_circular_self_label": false,
+        "oracle_source": "claude_tool_events_exec_outcome",
+        "outcome_label": "exec_pass",
+        "parent_receipt0_sha256": "c9b5fba8b0ce7a36ab3295c903a1d91efd45c2e9486ef52e2364b7777694d321",
+        "receipt0_id": "r0-ses_d105ea4c801e-0008-ab57d842",
+        "receipt1_id": "r1-r0-ses_d105ea4c801e-0008-ab57d842-f7dec892",
+        "record_type": "RECEIPT_1",
+        "schema_version": "metaventions.paired_receipt.v0.1",
+        "scope_and_non_leakage": {
+          "external_outcome_confirmed": true,
+          "proves_byte_commitment_only": true,
+          "proves_factual_truth": false,
+          "proves_no_data_exfiltration": false,
+          "raw_secrets_excluded": true
+        },
+        "timestamp_utc": "2026-12-20T01:23:43.401404Z",
+        "witness_and_cosign": {
+          "attestation_level": "self_signed",
+          "caller_sig": null,
+          "executor_sig": "ed25519:mlock-audit-ed25519",
+          "external_anchor_ref": "pair_merkle:b92584325cd818e5:1048",
+          "observer_sig": null,
+          "tee_quote_ref": null
+        }
+      },
+      "schema_version": "metaventions.paired_receipt.v0.1",
+      "scope_and_non_leakage": {
+        "external_outcome_confirmed": true,
+        "proves_byte_commitment_only": true,
+        "proves_factual_truth": false,
+        "proves_no_data_exfiltration": false,
+        "raw_secrets_excluded": true
+      },
+      "witness_and_cosign": {
+        "attestation_level": "self_signed",
+        "caller_sig": null,
+        "executor_sig": "ed25519:mlock-audit-ed25519",
+        "external_anchor_ref": "pair_merkle:b92584325cd818e5:1048",
+        "observer_sig": null,
+        "tee_quote_ref": null
+      }
+    },
+    {
+      "brier_residual": 0.25,
+      "crypto_envelope": {
+        "alg": "Ed25519",
+        "attestation_level": "self_signed",
+        "key_id": "mlock-audit-ed25519",
+        "payload_sha256": "cfc053b16d7fa50205716f4249cc2995f176a2d57ded9550578781f14ebc214f",
+        "pqc_pub_key_ref": null,
+        "pqc_reserved_alg": "ML-DSA-65",
+        "pqc_sig": null,
+        "public_key_b64": "o/QZkuXJ3myRUG6WwShchX09CpXJqGxWcLofO1bW6Jc=",
+        "signature_b64": "tuoiB5Jpm7oYubimS0/zinyuexpHXY3tk2KqL3QAol87NQG2gXmon41V4ttfTToMJFhvldBpRBNxHCX0U5M+Ag=="
+      },
+      "is_circular_self_label": false,
+      "receipt0": {
+        "action_digest": "5202d3e2d215c3af33960ee14f394c0feae805b10e24bd94cb40f7637ea0ba0c",
+        "action_type": "write_to_exec",
+        "crypto_envelope": {
+          "alg": "Ed25519",
+          "attestation_level": "self_signed",
+          "key_id": "mlock-audit-ed25519",
+          "payload_sha256": "3357ecf6a3964dd05bb7d2ccf53f67aa63a4fa60da73fb37212a7f9813910ede",
+          "pqc_pub_key_ref": null,
+          "pqc_reserved_alg": "ML-DSA-65",
+          "pqc_sig": null,
+          "public_key_b64": "o/QZkuXJ3myRUG6WwShchX09CpXJqGxWcLofO1bW6Jc=",
+          "signature_b64": "IX2Ic5ZmJA2WIF14NT6TQnPySxzLdVySXQ5MgPWZiPo1rG8PX0kVvqFopY6FkrbRG1mwVG5TEg0Xzb+UPbCxCA=="
+        },
+        "lease_id": "lease-audit-df693c3db1ad",
+        "p_fail": 0.5,
+        "payload_summary": {
+          "call_gap": 1,
+          "edit_resource": "/researchgravity/330b3999f8d6",
+          "pair_index": 1179,
+          "repo": "researchgravity"
+        },
+        "receipt0_id": "r0-ses_fc1f8a2be826-0009-8b2ea18a",
+        "record_type": "RECEIPT_0",
+        "schema_version": "metaventions.paired_receipt.v0.1",
+        "scope_and_non_leakage": {
+          "external_outcome_confirmed": false,
+          "proves_byte_commitment_only": true,
+          "proves_factual_truth": false,
+          "proves_no_data_exfiltration": false,
+          "raw_secrets_excluded": true
+        },
+        "session_id": "ses_fc1f8a2be826",
+        "timestamp_utc": "2026-12-20T01:23:43.414148Z",
+        "witness_and_cosign": {
+          "attestation_level": "self_signed",
+          "caller_sig": null,
+          "executor_sig": "ed25519:mlock-audit-ed25519",
+          "external_anchor_ref": null,
+          "observer_sig": null,
+          "tee_quote_ref": null
+        }
+      },
+      "receipt1": {
+        "brier_residual": 0.25,
+        "crypto_envelope": {
+          "alg": "Ed25519",
+          "attestation_level": "self_signed",
+          "key_id": "mlock-audit-ed25519",
+          "payload_sha256": "4cfdccb680949199033f1772e3d1912dbc5c2a7766abe0b5626f15a84d1c7dc6",
+          "pqc_pub_key_ref": null,
+          "pqc_reserved_alg": "ML-DSA-65",
+          "pqc_sig": null,
+          "public_key_b64": "o/QZkuXJ3myRUG6WwShchX09CpXJqGxWcLofO1bW6Jc=",
+          "signature_b64": "2/UxI3JPtlMhuMw9Jy+hd55aNudq76joZvWeiLWUYoXE2foZV5vfk9ikR02gkueFw3fAYO1dhdmRThU83PySAA=="
+        },
+        "external_outcome": 0,
+        "is_circular_self_label": false,
+        "oracle_source": "claude_tool_events_exec_outcome",
+        "outcome_label": "exec_pass",
+        "parent_receipt0_sha256": "0e9a2492533c31c74cc3f0bc316dbfe56a142c0aaa39cd395b0395f23216e69e",
+        "receipt0_id": "r0-ses_fc1f8a2be826-0009-8b2ea18a",
+        "receipt1_id": "r1-r0-ses_fc1f8a2be826-0009-8b2ea18a-b34760d1",
+        "record_type": "RECEIPT_1",
+        "schema_version": "metaventions.paired_receipt.v0.1",
+        "scope_and_non_leakage": {
+          "external_outcome_confirmed": true,
+          "proves_byte_commitment_only": true,
+          "proves_factual_truth": false,
+          "proves_no_data_exfiltration": false,
+          "raw_secrets_excluded": true
+        },
+        "timestamp_utc": "2026-12-20T01:23:43.426829Z",
+        "witness_and_cosign": {
+          "attestation_level": "self_signed",
+          "caller_sig": null,
+          "executor_sig": "ed25519:mlock-audit-ed25519",
+          "external_anchor_ref": "pair_merkle:b92584325cd818e5:1179",
+          "observer_sig": null,
+          "tee_quote_ref": null
+        }
+      },
+      "schema_version": "metaventions.paired_receipt.v0.1",
+      "scope_and_non_leakage": {
+        "external_outcome_confirmed": true,
+        "proves_byte_commitment_only": true,
+        "proves_factual_truth": false,
+        "proves_no_data_exfiltration": false,
+        "raw_secrets_excluded": true
+      },
+      "witness_and_cosign": {
+        "attestation_level": "self_signed",
+        "caller_sig": null,
+        "executor_sig": "ed25519:mlock-audit-ed25519",
+        "external_anchor_ref": "pair_merkle:b92584325cd818e5:1179",
+        "observer_sig": null,
+        "tee_quote_ref": null
+      }
+    }
+  ],
+  "schema": "metaventions.paired_receipts_summary.v0.1",
+  "scope_and_non_leakage": {
+    "external_outcome_confirmed": true,
+    "pairing_disclosure": "When raw shell command text is absent from the trace (e.g., Claude Code tool-events.jsonl), external_outcome reflects the next shell execution following an Edit/Write in the same session, not an isolated pytest-only command.",
+    "proves_byte_commitment_only": true,
+    "proves_factual_truth": false,
+    "proves_no_data_exfiltration": false,
+    "raw_paths_excluded": true,
+    "raw_secrets_excluded": true
+  },
+  "summary": {
+    "all_pairs_merkle_root": "b92584325cd818e51c811a3bdeea7ceee11a3f2b0fa539f9e1728490174369c8",
+    "base_rate_q": 0.038983,
+    "bernoulli_variance": 0.037463,
+    "by_repo": {
+      "burstiness": {
+        "fail": 13,
+        "paired": 506,
+        "pass": 493
+      },
+      "friendlyface": {
+        "fail": 3,
+        "paired": 59,
+        "pass": 56
+      },
+      "frontier-alpha": {
+        "fail": 25,
+        "paired": 305,
+        "pass": 280
+      },
+      "meta-vengine": {
+        "fail": 2,
+        "paired": 45,
+        "pass": 43
+      },
+      "metaventions": {
+        "fail": 1,
+        "paired": 160,
+        "pass": 159
+      },
+      "researchgravity": {
+        "fail": 2,
+        "paired": 105,
+        "pass": 103
+      }
+    },
+    "fail_count": 46,
+    "is_circular_self_label": false,
+    "n_failed_edits_excluded": 1163,
+    "n_paired": 1180,
+    "n_total_edits_writes": 8148,
+    "n_unpaired": 5805,
+    "oracle_sources": {
+      "claude_tool_events_exec_outcome": 1180
+    },
+    "pairing_policy": "most_recent_successful_edit_to_next_exec",
+    "pass_count": 1134,
+    "wilson_95_ci": {
+      "k": 46,
+      "lower": 0.029352,
+      "n": 1180,
+      "rate": 0.038983,
+      "upper": 0.051606
+    }
+  },
+  "update3_gates": {
+    "base_rate_band": [
+      0.05,
+      0.95
+    ],
+    "base_rate_in_band": false,
+    "external_non_circular_oracle": true,
+    "pilot_min_n": 500,
+    "pilot_min_positives": 10,
+    "pilot_n_met": true,
+    "pilot_n_progress_pct": 100.0,
+    "public_min_n": 1000,
+    "public_min_positives": 30,
+    "public_n_met": true,
+    "public_n_progress_pct": 100.0,
+    "ready_for_internal_pilot": false,
+    "ready_for_public_claim": false
+  },
+  "version": "0.2.0"
+}
