@@ -50,11 +50,49 @@ export OPENAI_BASE_URL=http://127.0.0.1:8787/v1
 # 7. Reconstruct a vaulted session and emit an Ed25519-signed mlock.vault_proof.v0.1 manifest
 mlock reconstruct --vault-db /tmp/mlock_vault.sqlite3 --session sess-123 --out vault_proof.json
 
-# 8. Cross-runtime verification (Node 22+ CLI or Browser WebCrypto ESM, zero npm deps)
+# 8. Cross-runtime verification (Node 20+ CLI or Browser WebCrypto ESM, zero npm deps)
 node mlock/verify.mjs mlock/out/universal_lossless_bundle.json
 node mlock/verify.mjs mlock/out/multi_harness_audit.json
 node mlock/verify.mjs mlock/out/demo_bundle.json
 node mlock/verify.mjs mlock/out/live_audit_report.json
+```
+
+## 30-Second VPC Docker Sidecar, npm Verifier, and Checksums
+
+Run the zero-bloat non-root (`UID 10001`, read-only root filesystem, stdlib healthcheck) VPC sidecar in one command from the repository root:
+
+```bash
+# Start the mlock reverse proxy with persistent SQLite WAL vault volume
+docker compose -f mlock/docker-compose.yml up -d
+
+# Optional overrides: custom port, enforce mode, and upstream target
+MLOCK_PORT=8787 MLOCK_MODE=enforce MLOCK_UPSTREAM=https://api.anthropic.com \
+  docker compose -f mlock/docker-compose.yml up -d
+
+# Drop-in SDK / CLI redirect (zero code changes)
+export ANTHROPIC_BASE_URL=http://127.0.0.1:8787
+export OPENAI_BASE_URL=http://127.0.0.1:8787/v1
+
+# Check health (pure-stdlib endpoint, no curl required inside container)
+curl -sf http://127.0.0.1:8787/_mlock/health
+```
+
+Standalone zero-dependency verification package (`mlock/npm/`, `"dependencies": {}`):
+
+```bash
+# CLI verification via npx
+npx @metaventions/mlock-verify mlock/out/universal_lossless_bundle.json
+
+# Or directly from the repository checkout
+./mlock/npm/verify.mjs mlock/out/universal_lossless_bundle.json --json
+```
+
+Verify all 7 pinned release artifacts against `mlock/out/SHA256SUMS`:
+
+```bash
+cd mlock/out && shasum -a 256 -c SHA256SUMS
+# On Linux:
+cd mlock/out && sha256sum -c SHA256SUMS
 ```
 
 ## Universal Lossless v0.3.0 Proof Artifacts

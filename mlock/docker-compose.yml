@@ -1,0 +1,61 @@
+# BoundaryCore mlock-lease v0.3.0 VPC Sidecar
+#
+# Launch in 1 command from the repository root:
+#   docker compose -f mlock/docker-compose.yml up -d
+#
+# Drop-in SDK and CLI redirect (zero code changes):
+#   export ANTHROPIC_BASE_URL="http://127.0.0.1:${MLOCK_PORT:-8787}"
+#   export OPENAI_BASE_URL="http://127.0.0.1:${MLOCK_PORT:-8787}/v1"
+#
+# Optional upstream forwarding and enforce mode:
+#   MLOCK_UPSTREAM=https://api.anthropic.com MLOCK_MODE=enforce \
+#     docker compose -f mlock/docker-compose.yml up -d
+
+services:
+  mlock-sidecar:
+    build:
+      context: ..
+      dockerfile: mlock/Dockerfile
+    image: ghcr.io/dicoangelo/mlock-lease:0.3.0
+    container_name: mlock-sidecar
+    restart: unless-stopped
+    ports:
+      - "${MLOCK_PORT:-8787}:8787"
+    environment:
+      MLOCK_PORT: "${MLOCK_PORT:-8787}"
+      MLOCK_MODE: "${MLOCK_MODE:-shadow}"
+      MLOCK_UPSTREAM: "${MLOCK_UPSTREAM:-}"
+    command:
+      - "serve"
+      - "--host"
+      - "0.0.0.0"
+      - "--port"
+      - "8787"
+      - "--mode"
+      - "${MLOCK_MODE:-shadow}"
+      - "--upstream"
+      - "${MLOCK_UPSTREAM:-}"
+      - "--vault-db"
+      - "/data/vault.db"
+    volumes:
+      - mlock_vault_data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - "no-new-privileges:true"
+    cap_drop:
+      - ALL
+    healthcheck:
+      test:
+        - "CMD"
+        - "python"
+        - "-c"
+        - "import urllib.request; r = urllib.request.urlopen('http://127.0.0.1:8787/_mlock/health', timeout=3); raise SystemExit(0 if r.status == 200 else 1)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+volumes:
+  mlock_vault_data:
