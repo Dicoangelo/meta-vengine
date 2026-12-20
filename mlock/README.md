@@ -1,8 +1,8 @@
-# BoundaryCore `mlock-lease` v0.2.0
+# BoundaryCore `mlock-lease` v0.3.0
 
-Pure Python 3.10+ stdlib runtime control package, unified CLI, and read-only shadow trace auditor for Metaventions BoundaryCore. It keeps Step-0 mission rules immutable across context compaction and hibernation wakes, halts evasive non-progress tool loops, bounds dynamic context pinning via ConstraintRank deduplication, audits real JSONL agent traces with strict privacy redaction, and produces offline-verifiable Ed25519-signed evidence bundles.
+Pure Python 3.10+ stdlib universal HTTP/SSE/MCP reverse proxy, lossless virtual-memory compaction vault, 7-format shadow trace auditor, SIGTHRASH v2 loop halts, and standalone zero-dependency JS/WebCrypto verifier for Metaventions BoundaryCore. It keeps Step-0 mission rules immutable across context compaction and hibernation wakes, pages evicted context out to a content-addressed `zlib-9` Merkle vault with `0`-byte-loss reconstruction, normalizes actions across 8 domain-agnostic URI schemes (`fs://`, `shell://`, `http://`, `sql://`, `trade://`, `browser://`, `mcp://`, `generic://`), and emits offline-verifiable Ed25519-signed evidence bundles verifiable in Python and JavaScript/WebCrypto.
 
-Zero third-party dependencies (`dependencies = []` in `pyproject.toml`). Zero subprocess `openssl` calls. Post-quantum algorithm fields carry `pqc_reserved_alg: "ML-DSA-65"` metadata slots only (no home-rolled ML-DSA signing math).
+Zero third-party dependencies (`dependencies = []` in `pyproject.toml`, zero npm packages in `mlock/verify.mjs`). Zero subprocess `openssl` calls. Post-quantum algorithm fields carry `pqc_reserved_alg: "ML-DSA-65"` metadata slots only (no home-rolled ML-DSA signing math).
 
 ## Problem Statement
 
@@ -40,7 +40,31 @@ mlock audit /path/to/tool-events.jsonl \
 
 # 5. Stream tool calls through MlockProxy in shadow or enforce mode
 cat tool_stream.jsonl | mlock proxy --mode shadow --stdin
+
+# 6. Drop-in universal HTTP/SSE/MCP reverse proxy (one env var, zero code changes)
+mlock serve --host 127.0.0.1 --port 8787 --mode shadow --vault-db /tmp/mlock_vault.sqlite3
+# Point any Anthropic or OpenAI SDK / CLI at the local proxy:
+export ANTHROPIC_BASE_URL=http://127.0.0.1:8787
+export OPENAI_BASE_URL=http://127.0.0.1:8787/v1
+
+# 7. Reconstruct a vaulted session and emit an Ed25519-signed mlock.vault_proof.v0.1 manifest
+mlock reconstruct --vault-db /tmp/mlock_vault.sqlite3 --session sess-123 --out vault_proof.json
+
+# 8. Cross-runtime verification (Node 22+ CLI or Browser WebCrypto ESM, zero npm deps)
+node mlock/verify.mjs mlock/out/universal_lossless_bundle.json
+node mlock/verify.mjs mlock/out/multi_harness_audit.json
+node mlock/verify.mjs mlock/out/demo_bundle.json
+node mlock/verify.mjs mlock/out/live_audit_report.json
 ```
+
+## Universal Lossless v0.3.0 Proof Artifacts
+
+| Artifact | Schema | Size | `content_sha256` | Key Verified Claims |
+|---|---|---:|---|---|
+| [`mlock/out/universal_lossless_bundle.json`](out/universal_lossless_bundle.json) | `mlock.vault_proof.v0.1` | `130,311` B | `edab4666fff7b5371e7cf4815528b36a341d341137ea1bdf498816bba820ed81` | `120`-turn (`118` vaulted, `2` active tail) multi-domain (`fs://`, `trade://`, `sql://`, `http://`, `mcp://`) session, `3` compactions, `105,063` B raw -> `39,268` B `zlib-9` (`2.6755x`), `97.64%` active token reduction, `118/118` Merkle proofs verified, `0`-byte loss (`1f2ca355...e91367`), Ed25519-signed (`seed=42`). `file_sha256`: `6def5d09668501feb54788626294144867f299489b568ce00a48ca0e838e740f`. |
+| [`mlock/out/multi_harness_audit.json`](out/multi_harness_audit.json) | `mlock.audit_report.v0.1` | `10,386` B | `826c96c63cd4db98072eb467714260cca3368dd2acb811e5a8160de20ae3574e` | Redacted multi-harness shadow audit (`audit-4eeff240c4fe`) spanning `claude_tool_events` (`35,311`) + `antigravity_transcript` (`135`) = `35,446` kept events across `1,005` sessions (`208,840` scanned, `26,385` denied dropped). Schemes observed: `fs://` (`19,157`), `shell://` (`12,401`), `mcp://` (`2,000`), `generic://` (`1,888`). `file_sha256`: `72d68bc89ee6a60f51b5b865fb25f0b693dac3461f4f99503bbf4781f0f52d3b`. |
+
+All v0.3.0 artifacts pass clean verification (exit `0`) and reject 1-byte or Merkle-sibling tampering (exit `1`) across Python (`python3 -m mlock verify`), Node (`node mlock/verify.mjs`), and BoundaryCore (`darwin-immune-compiler v0.4.1`).
 
 ## Module Layout
 
@@ -48,14 +72,18 @@ cat tool_stream.jsonl | mlock proxy --mode shadow --stdin
 |---|---|
 | `mlock/crypto.py` | RFC 8785-aligned JCS canonical JSON, SHA-256, domain-separated Merkle roots, pure-stdlib RFC 8032 Ed25519 |
 | `mlock/spec.py` | Draft 2020-12 compatible schemas, lease state machine, nonce delimiter escaping, dataclasses |
-| `mlock/compactor.py` | `DynamicPinSlab` (ConstraintRank 25% cap) and `CompactionInterceptor` (offset-0 MLOCK + wake re-anchor) |
+| `mlock/compactor.py` | `DynamicPinSlab` (ConstraintRank 25% cap) and `CompactionInterceptor` (offset-0 MLOCK, wake re-anchor, optional `LosslessPageVault` hook) |
+| `mlock/vault.py` | `LosslessPageVault` (memory or SQLite WAL, `zlib-9` CAS, SHA-256 integrity, domain-separated Merkle proofs, `mlock.vault_proof.v0.1` manifests) |
+| `mlock/universal.py` | Domain-agnostic 8-scheme URI action taxonomy (`fs://`, `shell://`, `http://`, `sql://`, `trade://`, `browser://`, `mcp://`, `generic://`) and 7-format trace auto-parser |
+| `mlock/server.py` | `MlockReverseProxyServer` (`ThreadingHTTPServer` HTTP/SSE/MCP proxy for `/v1/messages`, `/v1/chat/completions`, `/v1/responses`, `/v1beta/*`, `/mcp`, `/_mlock/*`) |
 | `mlock/sigthrash.py` | Hardened `SIGTHRASH v2` 4-stage external normalizer, 64-bit SimHash, `SeenW` Merkle ring, Brent detector |
 | `mlock/adapter.py` | `MlockProxy` (`shadow` / `enforce`) for Anthropic, OpenAI, and MCP JSON-RPC 2.0 |
 | `mlock/paired_ledger.py` | Append-only `(Receipt_0, Receipt_1)` JSONL ledger with external oracle resolution and Brier residuals |
-| `mlock/audit.py` | Read-only shadow trace auditor (Claude Code, OpenAI/Anthropic/MCP JSON-RPC, Antigravity transcripts) with 4 empirical detectors and single-file Black Amethyst HTML report |
-| `mlock/cli.py` | Unified `mlock` CLI (`demo`, `verify`, `benchmark`, `audit`, `proxy`) |
+| `mlock/audit.py` | Read-only 7-format shadow trace auditor powered by `mlock.universal` with `formats_detected`, `schemes_observed`, 4 empirical detectors, and single-file Black Amethyst HTML report |
+| `mlock/cli.py` | Unified `mlock` CLI (`demo`, `verify`, `benchmark`, `audit`, `proxy`, `serve`, `reconstruct`) |
 | `mlock/__main__.py` | `python3 -m mlock` entrypoint |
-| `mlock/verify.py` | Standalone zero-dep offline verifier CLI for bundles, `mlock.audit_report.v0.1`, and `metaventions.paired_receipts_summary.v0.1` |
+| `mlock/verify.py` | Standalone zero-dep offline verifier CLI for bundles, `mlock.audit_report.v0.1`, `metaventions.paired_receipts_summary.v0.1`, `mlock.vault_proof.v0.1`, and `mlock.refusal.v0.1` |
+| `mlock/verify.mjs` | Zero-dependency Node 22+ CLI and browser WebCrypto ESM verifier matching `mlock/verify.py` bit-for-bit |
 | `mlock/benchmark.py` | Preregistered Round 2 4-arm 290-task harness with Wilson 95% CIs and Fisher exact tests |
 | `mlock/demo_90s.py` | Reproducible 3-phase anchor demo comparing Arm A vs Arm D |
 

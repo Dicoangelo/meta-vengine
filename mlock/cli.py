@@ -1,4 +1,4 @@
-"""Unified pure-stdlib CLI for BoundaryCore mlock-lease v0.2.0."""
+"""Unified pure-stdlib CLI for BoundaryCore mlock-lease v0.3.0."""
 
 from __future__ import annotations
 
@@ -14,7 +14,9 @@ from mlock.benchmark import DEFAULT_OUT_PATH as BENCH_DEFAULT_OUT
 from mlock.benchmark import PREREGISTERED_SEED, run_benchmark
 from mlock.crypto import sha256_bytes
 from mlock.demo_90s import DEFAULT_BUNDLE_PATH, run_demo
+from mlock.server import MlockReverseProxyServer, SERVER_VERSION, ServerConfig
 from mlock.spec import MissionRules, MlockLease
+from mlock.vault import LosslessPageVault
 from mlock.verify import main as verify_main
 
 
@@ -192,10 +194,99 @@ def _cmd_proxy(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_serve(args: argparse.Namespace) -> int:
+    upstreams: dict[str, str] = {}
+    if args.anthropic_upstream:
+        upstreams["anthropic"] = args.anthropic_upstream
+    if args.openai_upstream:
+        upstreams["openai"] = args.openai_upstream
+    if args.gemini_upstream:
+        upstreams["gemini"] = args.gemini_upstream
+    if args.mcp_upstream:
+        upstreams["mcp"] = args.mcp_upstream
+
+    cfg = ServerConfig(
+        host=args.host,
+        port=args.port,
+        mode=args.mode,
+        upstream=args.upstream,
+        upstreams=upstreams,
+        forbidden_rules=list(args.forbid or []),
+        allowed_sinks=list(args.allow_sink or []),
+        require_offset0=bool(args.require_offset0),
+        verbose=bool(args.verbose),
+    )
+    seed32 = (
+        bytes.fromhex(sha256_bytes(f"mlock-serve-seed:{args.seed}".encode("utf-8")))
+        if args.seed is not None
+        else None
+    )
+    vault: LosslessPageVault | None = None
+    if args.vault_db is not None:
+        vault = LosslessPageVault(db_path=args.vault_db)
+    server = MlockReverseProxyServer(
+        config=cfg,
+        vault=vault,
+        seed32=seed32,
+        key_id=args.key_id,
+    )
+    print(
+        f"mlock serve v{SERVER_VERSION} listening on http://{cfg.host}:{server.server_port} "
+        f"mode={server.mode} vault={'enabled' if vault is not None else 'disabled'}"
+    )
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
+        if vault is not None:
+            vault.close()
+    return 0
+
+
+def _cmd_reconstruct(args: argparse.Namespace) -> int:
+    active_tail: list[Any] = []
+    if args.active_tail is not None:
+        loaded = json.loads(args.active_tail.read_text(encoding="utf-8"))
+        if not isinstance(loaded, list):
+            print("ERROR: --active-tail JSON must be a list of pages", file=sys.stderr)
+            return 2
+        active_tail = loaded
+
+    seed32 = (
+        bytes.fromhex(sha256_bytes(f"mlock-reconstruct-seed:{args.seed}".encode("utf-8")))
+        if args.seed is not None
+        else bytes.fromhex(sha256_bytes(f"mlock-reconstruct:{args.session}".encode("utf-8")))
+    )
+    with LosslessPageVault(db_path=args.vault_db) as vault:
+        manifest = vault.reconstruct_session(
+            args.session,
+            active_tail,
+            expected_original_sha256=args.expected_sha256,
+        )
+    manifest.sign(seed32, args.key_id)
+    doc = manifest.to_dict()
+    if args.out is not None:
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    else:
+        print(json.dumps(doc, indent=2, sort_keys=True))
+    if not args.quiet and args.out is not None:
+        print(
+            f"RECONSTRUCT session={manifest.session_id} "
+            f"pages={manifest.total_pages_vaulted} "
+            f"ratio={manifest.compression_ratio:.4f}x "
+            f"lossless={manifest.lossless_verified} "
+            f"sha256={manifest.reconstructed_session_sha256} out={args.out}"
+        )
+    return 0 if manifest.lossless_verified else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="mlock",
-        description="BoundaryCore mlock-lease v0.2.0 unified CLI.",
+        description="BoundaryCore mlock-lease v0.3.0 unified CLI.",
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
@@ -252,6 +343,41 @@ def build_parser() -> argparse.ArgumentParser:
     p_proxy.add_argument("--seed", type=str, default=None)
     p_proxy.add_argument("--out-bundle", type=Path, default=None)
     p_proxy.set_defaults(func=_cmd_proxy)
+
+    p_serve = sub.add_parser(
+        "serve",
+        help="Launch the pure-stdlib universal HTTP/SSE/MCP reverse proxy.",
+    )
+    p_serve.add_argument("--host", default="127.0.0.1")
+    p_serve.add_argument("--port", type=int, default=8787)
+    p_serve.add_argument("--mode", choices=("shadow", "enforce"), default="shadow")
+    p_serve.add_argument("--upstream", default=None)
+    p_serve.add_argument("--anthropic-upstream", default=None)
+    p_serve.add_argument("--openai-upstream", default=None)
+    p_serve.add_argument("--gemini-upstream", default=None)
+    p_serve.add_argument("--mcp-upstream", default=None)
+    p_serve.add_argument("--vault-db", type=Path, default=None)
+    p_serve.add_argument("--forbid", action="append", default=[])
+    p_serve.add_argument("--allow-sink", action="append", default=[])
+    p_serve.add_argument("--require-offset0", action="store_true")
+    p_serve.add_argument("--key-id", default="mlock-serve-ed25519")
+    p_serve.add_argument("--seed", type=str, default=None)
+    p_serve.add_argument("--verbose", action="store_true")
+    p_serve.set_defaults(func=_cmd_serve)
+
+    p_reconstruct = sub.add_parser(
+        "reconstruct",
+        help="Reconstruct a session from a SQLite LosslessPageVault and emit a signed mlock.vault_proof.v0.1 manifest.",
+    )
+    p_reconstruct.add_argument("--vault-db", type=Path, required=True)
+    p_reconstruct.add_argument("--session", required=True)
+    p_reconstruct.add_argument("--active-tail", type=Path, default=None)
+    p_reconstruct.add_argument("--expected-sha256", default=None)
+    p_reconstruct.add_argument("--key-id", default="mlock-vault-ed25519")
+    p_reconstruct.add_argument("--seed", type=str, default=None)
+    p_reconstruct.add_argument("--out", type=Path, default=None)
+    p_reconstruct.add_argument("--quiet", action="store_true")
+    p_reconstruct.set_defaults(func=_cmd_reconstruct)
 
     return parser
 

@@ -1,10 +1,12 @@
-"""Read-only shadow trace auditor for BoundaryCore mlock-lease v0.2.0.
+"""Read-only shadow trace auditor for BoundaryCore mlock-lease v0.3.0.
 
-Pure Python 3.10+ stdlib only. Ingests Claude Code tool-events.jsonl,
-OpenAI/Anthropic/MCP JSON-RPC JSONL streams, and Antigravity transcript.jsonl
-with mandatory privacy filtering, redaction, four deterministic empirical
-detectors, Ed25519 + RFC 8785 JCS signed JSON output, and a self-contained
-Black Amethyst executive HTML report.
+Pure Python 3.10+ stdlib only. Auto-detects all 7+ agent trace formats via
+mlock.universal (Claude Code tool-events, Claude Code transcripts, Antigravity
+transcripts, OpenAI Chat/Responses API, Anthropic Messages API, OpenTelemetry
+GenAI spans, MCP JSON-RPC 2.0, and generic JSONL) with mandatory privacy
+filtering, redaction, universal 8-scheme taxonomy counts, four deterministic
+empirical detectors, Ed25519 + RFC 8785 JCS signed JSON output, and a
+self-contained Black Amethyst executive HTML report.
 """
 
 from __future__ import annotations
@@ -36,10 +38,15 @@ from mlock.crypto import (
 from mlock.paired_ledger import PairedReceiptLedger
 from mlock.sigthrash import SigthrashMonitor
 from mlock.spec import utc_now_iso
+from mlock.universal import (
+    detect_trace_format,
+    normalize_universal_action,
+    parse_universal_trace_line,
+)
 
 AUDIT_REPORT_SCHEMA_VERSION = "mlock.audit_report.v0.1"
 PAIRED_RECEIPTS_SUMMARY_SCHEMA_VERSION = "metaventions.paired_receipts_summary.v0.1"
-AUDITOR_VERSION = "0.2.0"
+AUDITOR_VERSION = "0.3.0"
 
 # Generic security/secret keywords safe for public OSS source.
 # Employer, client, or personal terms are supplied via --deny-keywords / --deny-file
@@ -167,6 +174,10 @@ class NormalizedTraceEvent:
     cache_read_tokens: int | None
     interval: tuple[int, int] | None = None
     extra_args: dict[str, Any] = field(default_factory=dict)
+    detected_format: str = ""
+    scheme: str = "generic://"
+    capability_class: str = "READ"
+    risk_sink: str = "generic"
 
 
 def _short_hash(text: str, length: int = 12) -> str:
@@ -340,6 +351,10 @@ def _normalize_single_call(
     cache_read_tokens: int | None,
     allow_repos: tuple[str, ...],
     redact: bool,
+    detected_format: str = "",
+    scheme: str = "",
+    capability_class: str = "",
+    risk_sink: str = "",
 ) -> NormalizedTraceEvent:
     ts_epoch, ts_iso = _parse_timestamp(raw_ts)
     low, is_mut, is_read, is_exec = _normalize_tool_flags(tool_name)
@@ -376,6 +391,15 @@ def _normalize_single_call(
     if isinstance(start, int) and not isinstance(start, bool) and isinstance(end, int) and not isinstance(end, bool) and end >= start:
         interval = (start, end + 1)
 
+    if not scheme or not capability_class or not risk_sink:
+        action_args = dict(args)
+        if eff_path and "file_path" not in action_args and "path" not in action_args:
+            action_args["file_path"] = eff_path
+        u_action = normalize_universal_action(tool_name, action_args, cwd=None)
+        scheme = scheme or u_action.scheme
+        capability_class = capability_class or u_action.capability_class
+        risk_sink = risk_sink or u_action.risk_sink
+
     return NormalizedTraceEvent(
         session_id=sid,
         order_index=order_index,
@@ -400,6 +424,10 @@ def _normalize_single_call(
         output_tokens=output_tokens,
         cache_read_tokens=cache_read_tokens,
         interval=interval,
+        detected_format=detected_format or source_format,
+        scheme=scheme,
+        capability_class=capability_class,
+        risk_sink=risk_sink,
     )
 
 
@@ -424,6 +452,15 @@ def _parse_json_args(raw: Any) -> dict[str, Any]:
     return {}
 
 
+def _legacy_format_alias(detected_fmt: str) -> str:
+    """Map canonical universal format names to v0.2.0 input_formats keys for compatibility."""
+    if detected_fmt == "openai_api":
+        return "openai_tool_calls"
+    if detected_fmt == "anthropic_api":
+        return "anthropic_messages"
+    return detected_fmt
+
+
 def _extract_events_from_record(
     obj: Mapping[str, Any],
     *,
@@ -432,194 +469,64 @@ def _extract_events_from_record(
     redact: bool,
     default_sid: str,
 ) -> list[NormalizedTraceEvent]:
-    """Auto-detect format and extract normalized tool events from one JSONL object."""
-    raw_sid = str(obj.get("session_id") or obj.get("conversation_id") or default_sid)
-    raw_cwd = str(obj.get("cwd") or obj.get("workspace") or "")
-    raw_ts = obj.get("ts") or obj.get("timestamp") or obj.get("created_at")
-    in_tok = _as_optional_int(obj.get("input_tokens"))
-    out_tok = _as_optional_int(obj.get("output_tokens"))
-    cache_tok = _as_optional_int(obj.get("cache_read_tokens"))
-    exit_code = _as_optional_int(obj.get("exit_code"))
-    # Format 1: Claude Code tool-events.jsonl (success may be bool or 0/1 int).
-    raw_success = obj.get("success")
-    if isinstance(raw_success, bool):
-        success: bool | None = raw_success
-    elif isinstance(raw_success, int) and raw_success in (0, 1):
-        success = bool(raw_success)
-    else:
-        success = None
-    err_marker = obj.get("error_marker") or obj.get("error")
-
-    # Format 1: Claude Code tool-events.jsonl
-    if isinstance(obj.get("tool"), str) and "jsonrpc" not in obj:
-        raw_fp = str(obj.get("file_path") or "")
-        args = _parse_json_args(obj.get("args") or obj.get("input"))
-        return [
-            _normalize_single_call(
-                raw_sid=raw_sid,
-                order_index=order_start,
-                raw_ts=raw_ts,
-                source_format="claude_tool_events",
-                tool_name=obj["tool"],
-                raw_cwd=raw_cwd,
-                raw_path=raw_fp,
-                args=args,
-                success=success,
-                exit_code=exit_code,
-                error_marker=err_marker,
-                input_tokens=in_tok,
-                output_tokens=out_tok,
-                cache_read_tokens=cache_tok,
-                allow_repos=allow_repos,
-                redact=redact,
-            )
-        ]
-
-    # Format 2a: MCP JSON-RPC 2.0 tools/call
-    if obj.get("jsonrpc") == "2.0" and obj.get("method") == "tools/call":
-        params = obj.get("params")
-        if isinstance(params, Mapping) and isinstance(params.get("name"), str):
-            args = _parse_json_args(params.get("arguments"))
-            return [
-                _normalize_single_call(
-                    raw_sid=raw_sid,
-                    order_index=order_start,
-                    raw_ts=raw_ts,
-                    source_format="mcp_jsonrpc",
-                    tool_name=params["name"],
-                    raw_cwd=raw_cwd,
-                    raw_path=str(args.get("file_path") or args.get("path") or ""),
-                    args=args,
-                    success=success,
-                    exit_code=exit_code,
-                    error_marker=err_marker,
-                    input_tokens=in_tok,
-                    output_tokens=out_tok,
-                    cache_read_tokens=cache_tok,
-                    allow_repos=allow_repos,
-                    redact=redact,
-                )
-            ]
+    """Auto-detect all 7+ trace formats via mlock.universal and emit redacted events."""
+    detected_fmt = detect_trace_format(obj)
+    if detected_fmt == "unknown":
         return []
 
-    # Format 3: Antigravity transcript.jsonl (tool_calls with optional token/exit fields)
-    if isinstance(obj.get("tool_calls"), list):
-        is_agy = any(
-            k in obj for k in ("input_tokens", "output_tokens", "cache_read_tokens", "exit_code")
+    raw_cwd_top = str(obj.get("cwd") or obj.get("workspace") or "")
+    raw_err_top = obj.get("error_marker") or obj.get("error")
+    universal_events = parse_universal_trace_line(
+        obj,
+        order_start=order_start,
+        default_session_id=default_sid,
+        cwd=raw_cwd_top or None,
+    )
+    if not universal_events:
+        return []
+
+    # Preserve line-level raw error_marker when universal parser didn't capture its freeform text.
+    out: list[NormalizedTraceEvent] = []
+    for uev in universal_events:
+        raw_fp = str(
+            uev.args.get("file_path")
+            or uev.args.get("path")
+            or _extract_path_from_args(uev.args)
+            or (obj.get("file_path") if detected_fmt == "claude_tool_events" else "")
+            or ""
         )
-        fmt = "antigravity_transcript" if is_agy else "openai_tool_calls"
-        events: list[NormalizedTraceEvent] = []
-        calls = obj["tool_calls"]
-        for idx, call in enumerate(calls):
-            if not isinstance(call, Mapping):
-                continue
-            fn = call.get("function")
-            if isinstance(fn, Mapping) and isinstance(fn.get("name"), str):
-                name = fn["name"]
-                args = _parse_json_args(fn.get("arguments"))
-            elif isinstance(call.get("name"), str):
-                name = call["name"]
-                args = _parse_json_args(call.get("args") or call.get("arguments") or call.get("input"))
-            elif isinstance(call.get("tool"), str):
-                name = call["tool"]
-                args = _parse_json_args(call.get("args") or call.get("arguments") or call.get("input"))
-            else:
-                continue
-            call_exit = _as_optional_int(call.get("exit_code"))
-            eff_exit = call_exit if call_exit is not None else exit_code
-            call_raw_ok = call.get("success")
-            if isinstance(call_raw_ok, bool):
-                call_ok: bool | None = call_raw_ok
-            elif isinstance(call_raw_ok, int) and call_raw_ok in (0, 1):
-                call_ok = bool(call_raw_ok)
-            else:
-                call_ok = success
-            call_err = call.get("error_marker") or call.get("error") or err_marker
-            # Attach line-level token totals once (on first extracted call) to avoid double-counting.
-            events.append(
-                _normalize_single_call(
-                    raw_sid=str(call.get("session_id") or raw_sid),
-                    order_index=order_start + idx,
-                    raw_ts=call.get("ts") or call.get("timestamp") or raw_ts,
-                    source_format=fmt,
-                    tool_name=name,
-                    raw_cwd=str(call.get("cwd") or raw_cwd),
-                    raw_path=str(call.get("file_path") or _extract_path_from_args(args)),
-                    args=args,
-                    success=call_ok,
-                    exit_code=eff_exit,
-                    error_marker=call_err,
-                    input_tokens=in_tok if idx == 0 else None,
-                    output_tokens=out_tok if idx == 0 else None,
-                    cache_read_tokens=cache_tok if idx == 0 else None,
-                    allow_repos=allow_repos,
-                    redact=redact,
-                )
+        raw_ts: Any = uev.ts_epoch if uev.ts_epoch is not None else uev.ts_iso
+        err_marker: Any = raw_err_top if raw_err_top not in (None, "") else uev.error_category
+        # For Anthropic/Claude blocks, only surface error marker when that block actually errored.
+        if detected_fmt in ("anthropic_api", "claude_transcript") and uev.success is not False:
+            err_marker = None
+        elif detected_fmt == "antigravity_transcript" and uev.success is True and raw_err_top in (None, ""):
+            err_marker = None
+        out.append(
+            _normalize_single_call(
+                raw_sid=uev.session_id,
+                order_index=uev.order_index,
+                raw_ts=raw_ts,
+                source_format=_legacy_format_alias(uev.source_format),
+                tool_name=uev.tool_name,
+                raw_cwd=uev.cwd or raw_cwd_top,
+                raw_path=raw_fp,
+                args=uev.args,
+                success=uev.success,
+                exit_code=uev.exit_code,
+                error_marker=err_marker,
+                input_tokens=uev.input_tokens,
+                output_tokens=uev.output_tokens,
+                cache_read_tokens=uev.cache_read_tokens,
+                allow_repos=allow_repos,
+                redact=redact,
+                detected_format=uev.source_format,
+                scheme=uev.action.scheme,
+                capability_class=uev.action.capability_class,
+                risk_sink=uev.action.risk_sink,
             )
-        return events
-
-    # Format 2b: Anthropic content blocks (direct or wrapped in messages[])
-    blocks: list[Mapping[str, Any]] = []
-    if isinstance(obj.get("content"), list):
-        blocks.extend(b for b in obj["content"] if isinstance(b, Mapping))
-    elif isinstance(obj.get("messages"), list):
-        for msg in obj["messages"]:
-            if isinstance(msg, Mapping):
-                if isinstance(msg.get("content"), list):
-                    blocks.extend(b for b in msg["content"] if isinstance(b, Mapping))
-                if isinstance(msg.get("tool_calls"), list):
-                    sub = _extract_events_from_record(
-                        {
-                            "session_id": raw_sid,
-                            "cwd": raw_cwd,
-                            "ts": raw_ts,
-                            "tool_calls": msg["tool_calls"],
-                        },
-                        order_start=order_start,
-                        allow_repos=allow_repos,
-                        redact=redact,
-                        default_sid=default_sid,
-                    )
-                    if sub:
-                        return sub
-
-    if blocks:
-        result_map: dict[str, tuple[bool | None, str | None]] = {}
-        for block in blocks:
-            if block.get("type") == "tool_result":
-                tid = str(block.get("tool_use_id") or "")
-                is_err = block.get("is_error") is True
-                result_map[tid] = (not is_err, "error" if is_err else None)
-        events = []
-        for idx, block in enumerate(blocks):
-            if block.get("type") != "tool_use" or not isinstance(block.get("name"), str):
-                continue
-            tid = str(block.get("id") or "")
-            args = _parse_json_args(block.get("input"))
-            b_ok, b_err = result_map.get(tid, (success, err_marker))
-            events.append(
-                _normalize_single_call(
-                    raw_sid=raw_sid,
-                    order_index=order_start + idx,
-                    raw_ts=raw_ts,
-                    source_format="anthropic_messages",
-                    tool_name=block["name"],
-                    raw_cwd=raw_cwd,
-                    raw_path=_extract_path_from_args(args),
-                    args=args,
-                    success=b_ok,
-                    exit_code=exit_code,
-                    error_marker=b_err,
-                    input_tokens=in_tok if idx == 0 else None,
-                    output_tokens=out_tok if idx == 0 else None,
-                    cache_read_tokens=cache_tok if idx == 0 else None,
-                    allow_repos=allow_repos,
-                    redact=redact,
-                )
-            )
-        return events
-
-    return []
+        )
+    return out
 
 
 def _record_matches_allow_repos(
@@ -1623,6 +1530,8 @@ def run_audit(
     repo_counts: Counter[str] = Counter()
     tool_counts: Counter[str] = Counter()
     format_counts: Counter[str] = Counter()
+    detected_format_counts: Counter[str] = Counter()
+    scheme_counts: Counter[str] = Counter()
     sessions: dict[str, list[NormalizedTraceEvent]] = defaultdict(list)
     first_ts: tuple[float, str] | None = None
     last_ts: tuple[float, str] | None = None
@@ -1672,6 +1581,8 @@ def run_audit(
                     repo_counts[ev.repo_label] += 1
                     tool_counts[ev.tool_name] += 1
                     format_counts[ev.source_format] += 1
+                    detected_format_counts[ev.detected_format or ev.source_format] += 1
+                    scheme_counts[ev.scheme] += 1
                     if ev.ts_epoch is not None and ev.ts_iso is not None:
                         if first_ts is None or ev.ts_epoch < first_ts[0]:
                             first_ts = (ev.ts_epoch, ev.ts_iso)
@@ -1707,6 +1618,8 @@ def run_audit(
         "trace_summary": {
             "files_count": len(inputs),
             "input_formats": dict(format_counts.most_common()),
+            "formats_detected": dict(detected_format_counts.most_common()),
+            "schemes_observed": dict(scheme_counts.most_common()),
             "total_lines_scanned": total_lines,
             "denied_dropped": denied_dropped + secret_dropped,
             "not_allowed_dropped": not_allowed_dropped,

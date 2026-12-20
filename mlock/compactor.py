@@ -18,6 +18,12 @@ from mlock.spec import (
     escape_boundary_nonce,
     utc_now_iso,
 )
+from mlock.vault import (
+    LosslessPageVault,
+    ReconstructedSession,
+    VaultEvictionResult,
+    format_batch_summary_pointer,
+)
 
 
 def estimate_tokens(text: str) -> int:
@@ -299,6 +305,8 @@ class CompactionResult:
     reanchor_text: str | None
     certificate: CompactionCertificate
     assembled_context: str
+    vault_result: VaultEvictionResult | None = None
+    fault_pointers: list[str] = field(default_factory=list)
 
 
 class CompactionInterceptor:
@@ -312,7 +320,14 @@ class CompactionInterceptor:
         *,
         dynamic_slab: DynamicPinSlab | None = None,
         cert_log_path: str | Path | None = None,
+        vault: LosslessPageVault | None = None,
+        max_inline_vault_pointers: int = 16,
+        max_vault_pointer_fraction: float = 0.15,
     ) -> None:
+        if max_inline_vault_pointers < 0:
+            raise ValueError("max_inline_vault_pointers must be >= 0")
+        if not (0.0 <= max_vault_pointer_fraction <= 1.0):
+            raise ValueError("max_vault_pointer_fraction must be in [0, 1]")
         self.lease = lease
         self.seed32 = seed32
         self.key_id = key_id
@@ -328,8 +343,86 @@ class CompactionInterceptor:
                 min_age_compactions=int(paging.get("min_pin_cooldown_compactions", 2)),
             )
         self.cert_log_path = Path(cert_log_path) if cert_log_path is not None else None
+        self.vault = vault
+        self.max_inline_vault_pointers = max_inline_vault_pointers
+        self.max_vault_pointer_fraction = max_vault_pointer_fraction
         self._seq = 0
+        self._last_pointer_tokens = 0
+        self._proof_index: dict[str, dict[str, Any]] = {}
         self.certificates: list[CompactionCertificate] = []
+
+    def _build_bounded_pointers(
+        self,
+        vault_result: VaultEvictionResult,
+        evicted_tokens: int,
+    ) -> list[str]:
+        pointers = vault_result.pointers
+        if not pointers:
+            return []
+        total_ptr_tokens = sum(estimate_tokens(ptr) for ptr in pointers)
+        if len(pointers) <= self.max_inline_vault_pointers and (
+            total_ptr_tokens <= int(evicted_tokens * self.max_vault_pointer_fraction)
+            or (evicted_tokens >= 100 and total_ptr_tokens <= max(64, int(evicted_tokens * 0.25)))
+        ):
+            return list(pointers)
+
+        budget = max(16, int(evicted_tokens * self.max_vault_pointer_fraction))
+        summary_reserve = 28
+        selected_rev: list[str] = []
+        used = 0
+        for ptr in reversed(pointers):
+            if len(selected_rev) >= self.max_inline_vault_pointers:
+                break
+            cost = estimate_tokens(ptr)
+            if used + cost + summary_reserve > budget:
+                break
+            selected_rev.append(ptr)
+            used += cost
+        selected = list(reversed(selected_rev))
+        omitted = len(pointers) - len(selected)
+        if omitted > 0:
+            selected.append(
+                format_batch_summary_pointer(
+                    vault_result.compaction_seq,
+                    len(pointers),
+                    omitted,
+                    vault_result.merkle_root,
+                    vault_result.raw_bytes,
+                    vault_result.tokens_evicted,
+                )
+            )
+        return selected
+
+    def fault_page_in(
+        self,
+        page_sha256: str,
+        *,
+        proof: dict[str, Any] | None = None,
+    ) -> bytes:
+        """Restore and verify one evicted page from the attached LosslessPageVault."""
+        if self.vault is None:
+            raise RuntimeError("No LosslessPageVault attached to CompactionInterceptor")
+        resolved_proof = proof if proof is not None else self._proof_index.get(page_sha256)
+        return self.vault.page_in(page_sha256, proof=resolved_proof)
+
+    def reconstruct_full_history(
+        self,
+        active_tail: Sequence[ContextPage | str],
+        *,
+        expected_original_sha256: str | None = None,
+    ) -> ReconstructedSession:
+        """Replay all vaulted pages plus active_tail with SHA-256 and Merkle verification."""
+        if self.vault is None:
+            raise RuntimeError("No LosslessPageVault attached to CompactionInterceptor")
+        tail_items: list[str] = [
+            page.content if isinstance(page, ContextPage) else page for page in active_tail
+        ]
+        return self.vault.reconstruct_session(
+            self.lease.session_id,
+            tail_items,
+            expected_original_sha256=expected_original_sha256,
+            active_pointer_tokens=self._last_pointer_tokens,
+        )
 
     def build_reanchor(self, *, wake_from_hibernation: bool) -> str:
         """Build single-shot anti-drift re-anchor text referencing lease invariants."""
@@ -401,14 +494,21 @@ class CompactionInterceptor:
 
         slab_evicted: list[ContextPage] = []
         evict_candidates: list[ContextPage] = []
-        pinned_ids_in_slab = {p.page_id for p in self.dynamic_slab.pages}
+        slab_pages_by_id = {p.page_id: p for p in self.dynamic_slab.pages}
+        pinned_ids_in_slab = set(slab_pages_by_id)
 
         for page in sanitized_pages:
             if page.pinned or page.role == "dynamic_pin":
                 if page.page_id not in pinned_ids_in_slab:
                     decision = self.dynamic_slab.try_pin(page)
+                    for victim_id in decision.evicted_page_ids:
+                        victim = slab_pages_by_id.pop(victim_id, None)
+                        pinned_ids_in_slab.discard(victim_id)
+                        if victim is not None:
+                            slab_evicted.append(victim)
                     if decision.accepted:
                         pinned_ids_in_slab.add(page.page_id)
+                        slab_pages_by_id[page.page_id] = page
                     else:
                         evict_candidates.append(page)
                 else:
@@ -452,13 +552,47 @@ class CompactionInterceptor:
             else None
         )
         reanchor_tokens = estimate_tokens(reanchor_text) if reanchor_text else 0
-        tokens_after = (
-            mlock_tokens + reanchor_tokens + sum(p.tokens for p in retained_pages)
-        )
 
         evicted_root = merkle_root([p.digest() for p in evicted_all])
         seq = self._seq
         self._seq += 1
+
+        vault_result: VaultEvictionResult | None = None
+        bounded_pointers: list[str] = []
+        pointer_block: str | None = None
+        pointer_tokens = 0
+        if mlock_verified and self.vault is not None:
+            vault_result = self.vault.page_out(
+                self.lease.session_id,
+                seq,
+                [p.content for p in evicted_all],
+            )
+            if vault_result.merkle_root != evicted_root:
+                raise RuntimeError(
+                    "Vault Merkle root diverged from compactor evicted_segment_merkle_root: "
+                    f"vault={vault_result.merkle_root} compactor={evicted_root}"
+                )
+            evicted_root = vault_result.merkle_root
+            for page_proof in vault_result.page_proofs:
+                self._proof_index[page_proof["page_sha256"]] = page_proof
+            evicted_tokens = sum(p.tokens for p in evicted_all)
+            bounded_pointers = self._build_bounded_pointers(vault_result, evicted_tokens)
+            if bounded_pointers:
+                pointer_block = (
+                    "[MLOCK_VAULT_POINTERS]\n"
+                    + "\n".join(bounded_pointers)
+                    + "\n[/MLOCK_VAULT_POINTERS]"
+                )
+                pointer_tokens = estimate_tokens(pointer_block)
+            self._last_pointer_tokens = pointer_tokens
+
+        tokens_after = (
+            mlock_tokens
+            + reanchor_tokens
+            + pointer_tokens
+            + sum(p.tokens for p in retained_pages)
+        )
+
         cert = CompactionCertificate(
             cert_id=f"cert-{self.lease.lease_id}-{seq:04d}-{uuid.uuid4().hex[:8]}",
             lease_id=self.lease.lease_id,
@@ -492,6 +626,8 @@ class CompactionInterceptor:
         body_chunks = [post_mlock_frame]
         if reanchor_text:
             body_chunks.append(reanchor_text + "\n")
+        if pointer_block:
+            body_chunks.append(pointer_block + "\n")
         for page in retained_pages:
             body_chunks.append(page.content + "\n")
         assembled = "".join(body_chunks)
@@ -503,4 +639,6 @@ class CompactionInterceptor:
             reanchor_text=reanchor_text,
             certificate=cert,
             assembled_context=assembled,
+            vault_result=vault_result,
+            fault_pointers=bounded_pointers,
         )

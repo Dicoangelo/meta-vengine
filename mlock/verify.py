@@ -1,9 +1,10 @@
-"""Standalone zero-dependency offline verifier for mlock-lease bundles and audit reports."""
+"""Standalone zero-dependency offline verifier for mlock-lease artifacts."""
 
 from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from collections.abc import Mapping
 from pathlib import Path
@@ -23,9 +24,17 @@ from mlock.spec import (
     MissionRules,
     validate_json_schema,
 )
+from mlock.vault import (
+    PAGE_PROOF_JSON_SCHEMA,
+    VAULT_PROOF_JSON_SCHEMA,
+    VAULT_PROOF_SCHEMA_VERSION,
+    verify_merkle_proof,
+)
 
 AUDIT_REPORT_SCHEMA = "mlock.audit_report.v0.1"
 PAIRED_SUMMARY_SCHEMA = "metaventions.paired_receipts_summary.v0.1"
+REFUSAL_SCHEMA = "mlock.refusal.v0.1"
+_HEX64_RE = re.compile(r"^[0-9a-f]{64}$")
 
 
 def _resolve_pinned_key(
@@ -424,17 +433,223 @@ def verify_audit_report(
     }
 
 
+def verify_vault_proof(
+    proof_obj: Mapping[str, Any],
+    *,
+    pinned_pub_b64: str | None = None,
+) -> dict[str, Any]:
+    """Verify an mlock.vault_proof.v0.1 SESSION_MANIFEST or PAGE_PROOF offline."""
+    errors: list[str] = []
+    checked: dict[str, Any] = {
+        "lossless_verified": False,
+        "session_hash_match": False,
+        "merkle_proofs": 0,
+        "crypto_envelope": False,
+    }
+    if not isinstance(proof_obj, Mapping):
+        return {
+            "valid": False,
+            "schema_version": "mlock.verify_result.v0.1",
+            "artifact_type": "vault_proof",
+            "proof_type": None,
+            "merkle_root": None,
+            "checked": checked,
+            "errors": ["vault proof must be a JSON object"],
+        }
+
+    schema = proof_obj.get("schema_version") or proof_obj.get("schema")
+    if schema != VAULT_PROOF_SCHEMA_VERSION:
+        errors.append(
+            f"schema_version: expected {VAULT_PROOF_SCHEMA_VERSION!r}, got {schema!r}"
+        )
+
+    proof_type = proof_obj.get("proof_type")
+    is_page_proof = proof_type == "PAGE_PROOF" or (
+        proof_type is None
+        and "merkle_proof" in proof_obj
+        and "page_proofs" not in proof_obj
+        and "original_session_sha256" not in proof_obj
+    )
+
+    if is_page_proof:
+        if proof_type == "PAGE_PROOF":
+            errors.extend(validate_json_schema(proof_obj, PAGE_PROOF_JSON_SCHEMA, root_name="page_proof"))
+        leaf = proof_obj.get("page_sha256")
+        root = proof_obj.get("merkle_root")
+        path = proof_obj.get("merkle_proof")
+        checked["merkle_proofs"] = 1
+        if not isinstance(root, str) or not _HEX64_RE.fullmatch(root):
+            errors.append("page_proof.merkle_root: missing or invalid 64-hex digest")
+        elif not isinstance(leaf, str) or not verify_merkle_proof(leaf, path, root):
+            errors.append("page_proof.merkle_proof: Merkle inclusion proof failed")
+        reported_root = root if isinstance(root, str) else None
+    else:
+        if proof_type == "SESSION_MANIFEST":
+            errors.extend(validate_json_schema(proof_obj, VAULT_PROOF_JSON_SCHEMA, root_name="vault_proof"))
+        orig_sha = proof_obj.get("original_session_sha256")
+        recon_sha = proof_obj.get("reconstructed_session_sha256")
+        if (
+            not isinstance(orig_sha, str)
+            or not _HEX64_RE.fullmatch(orig_sha)
+            or orig_sha != recon_sha
+        ):
+            errors.append("vault_proof: original_session_sha256 != reconstructed_session_sha256")
+        else:
+            checked["session_hash_match"] = True
+
+        if proof_obj.get("lossless_verified") is not True:
+            errors.append("vault_proof.lossless_verified: expected True (fail-closed)")
+        else:
+            checked["lossless_verified"] = True
+
+        raw_roots = proof_obj.get("merkle_roots")
+        valid_roots: set[str] = set()
+        if isinstance(raw_roots, list):
+            for idx, r in enumerate(raw_roots):
+                if not isinstance(r, str) or not _HEX64_RE.fullmatch(r):
+                    errors.append(f"vault_proof.merkle_roots[{idx}]: invalid 64-hex digest")
+                else:
+                    valid_roots.add(r)
+        single_root = proof_obj.get("merkle_root")
+        if isinstance(single_root, str):
+            if not _HEX64_RE.fullmatch(single_root):
+                errors.append("vault_proof.merkle_root: invalid 64-hex digest")
+            else:
+                valid_roots.add(single_root)
+
+        if not valid_roots and not (isinstance(raw_roots, list) and len(raw_roots) == 0):
+            errors.append("vault_proof.merkle_roots: missing valid 64-hex Merkle roots")
+
+        page_proofs = proof_obj.get("page_proofs")
+        if not isinstance(page_proofs, list):
+            errors.append("vault_proof.page_proofs: expected list")
+        else:
+            for idx, item in enumerate(page_proofs):
+                checked["merkle_proofs"] += 1
+                if not isinstance(item, Mapping):
+                    errors.append(f"vault_proof.page_proofs[{idx}]: expected object")
+                    continue
+                leaf = item.get("page_sha256")
+                path = item.get("merkle_proof")
+                item_root = item.get("merkle_root") or single_root
+                if not isinstance(item_root, str) or not _HEX64_RE.fullmatch(item_root):
+                    errors.append(f"vault_proof.page_proofs[{idx}].merkle_root: invalid 64-hex digest")
+                    continue
+                if valid_roots and item_root not in valid_roots:
+                    errors.append(
+                        f"vault_proof.page_proofs[{idx}].merkle_root: not in manifest merkle_roots"
+                    )
+                    continue
+                if not isinstance(leaf, str) or not verify_merkle_proof(leaf, path, item_root):
+                    errors.append(
+                        f"vault_proof.page_proofs[{idx}]: Merkle inclusion proof failed"
+                    )
+
+        if isinstance(single_root, str) and _HEX64_RE.fullmatch(single_root):
+            reported_root = single_root
+        elif isinstance(raw_roots, list) and raw_roots and isinstance(raw_roots[0], str):
+            reported_root = raw_roots[0]
+        else:
+            reported_root = None
+
+    env = proof_obj.get("crypto_envelope")
+    if env is not None:
+        if not isinstance(env, Mapping):
+            errors.append("vault_proof.crypto_envelope: expected object or null")
+        else:
+            top_pub = proof_obj.get("public_key_b64")
+            env_pub = env.get("public_key_b64")
+            if pinned_pub_b64 is not None:
+                default_pub = pinned_pub_b64
+            elif isinstance(top_pub, str) and top_pub:
+                default_pub = top_pub
+            elif isinstance(env_pub, str) and env_pub:
+                default_pub = env_pub
+            else:
+                default_pub = ""
+            if isinstance(top_pub, str) and isinstance(env_pub, str) and top_pub != env_pub:
+                errors.append("vault_proof.public_key_b64: does not match crypto_envelope.public_key_b64")
+            if not default_pub:
+                errors.append("vault_proof.crypto_envelope: missing Ed25519 public key")
+            elif not verify_crypto_envelope(proof_obj, env, default_pub):
+                errors.append("vault_proof.crypto_envelope: Ed25519 signature or payload hash mismatch")
+            else:
+                checked["crypto_envelope"] = True
+    elif pinned_pub_b64 is not None:
+        errors.append("vault_proof.crypto_envelope: missing signature envelope for pinned pubkey")
+
+    return {
+        "valid": len(errors) == 0,
+        "schema_version": "mlock.verify_result.v0.1",
+        "artifact_type": "vault_proof",
+        "proof_type": proof_type if isinstance(proof_type, str) else ("PAGE_PROOF" if is_page_proof else "SESSION_MANIFEST"),
+        "session_id": proof_obj.get("session_id") if isinstance(proof_obj.get("session_id"), str) else None,
+        "merkle_root": reported_root,
+        "checked": checked,
+        "errors": errors,
+    }
+
+
+def verify_refusal(
+    refusal: Mapping[str, Any],
+    *,
+    pinned_pub_b64: str | None = None,
+) -> dict[str, Any]:
+    """Verify an Ed25519-signed mlock.refusal.v0.1 envelope offline."""
+    errors: list[str] = []
+    if not isinstance(refusal, Mapping):
+        return {
+            "valid": False,
+            "schema_version": "mlock.verify_result.v0.1",
+            "artifact_type": "refusal",
+            "checked": {"crypto_envelope": False},
+            "errors": ["refusal must be a JSON object"],
+        }
+
+    schema = refusal.get("schema_version") or refusal.get("schema")
+    if schema != REFUSAL_SCHEMA:
+        errors.append(f"schema_version: expected {REFUSAL_SCHEMA!r}, got {schema!r}")
+
+    env = refusal.get("crypto_envelope")
+    env_pub = env.get("public_key_b64") if isinstance(env, Mapping) else None
+    default_pub = (
+        pinned_pub_b64
+        if pinned_pub_b64 is not None
+        else (env_pub if isinstance(env_pub, str) else "")
+    )
+    sig_ok = False
+    if not isinstance(env, Mapping) or not default_pub:
+        errors.append("refusal.crypto_envelope: missing Ed25519 envelope or public key")
+    elif not verify_crypto_envelope(refusal, env, default_pub):
+        errors.append("refusal.crypto_envelope: Ed25519 signature or payload hash mismatch")
+    else:
+        sig_ok = True
+
+    return {
+        "valid": len(errors) == 0,
+        "schema_version": "mlock.verify_result.v0.1",
+        "artifact_type": "refusal",
+        "action_taken": refusal.get("action_taken") if isinstance(refusal.get("action_taken"), str) else None,
+        "resource_uri": refusal.get("resource_uri") if isinstance(refusal.get("resource_uri"), str) else None,
+        "checked": {"crypto_envelope": sig_ok},
+        "errors": errors,
+    }
+
+
 def verify_artifact(
     payload: Mapping[str, Any],
     *,
     pinned_pub_b64: str | None = None,
 ) -> dict[str, Any]:
-    """Dispatch offline verification for bundles, audit reports, and paired summaries."""
-    if isinstance(payload, Mapping) and payload.get("schema") in (
-        AUDIT_REPORT_SCHEMA,
-        PAIRED_SUMMARY_SCHEMA,
-    ):
-        return verify_audit_report(payload, pinned_pub_b64=pinned_pub_b64)
+    """Dispatch offline verification for bundles, audit reports, vault proofs, and refusals."""
+    if isinstance(payload, Mapping):
+        schema = payload.get("schema") or payload.get("schema_version")
+        if schema in (AUDIT_REPORT_SCHEMA, PAIRED_SUMMARY_SCHEMA):
+            return verify_audit_report(payload, pinned_pub_b64=pinned_pub_b64)
+        if schema == VAULT_PROOF_SCHEMA_VERSION:
+            return verify_vault_proof(payload, pinned_pub_b64=pinned_pub_b64)
+        if schema == REFUSAL_SCHEMA:
+            return verify_refusal(payload, pinned_pub_b64=pinned_pub_b64)
     return verify_bundle(payload, pinned_pub_b64=pinned_pub_b64)
 
 
@@ -489,6 +704,18 @@ def main(argv: list[str] | None = None) -> int:
                 print(
                     f"VERIFIED {atype} audit_id={result.get('audit_id')} "
                     f"sha256={result.get('content_sha256')}"
+                )
+            elif atype == "vault_proof":
+                c = result["checked"]
+                print(
+                    f"VERIFIED vault_proof type={result.get('proof_type')} "
+                    f"merkle_proofs={c['merkle_proofs']} "
+                    f"lossless={c['lossless_verified']} signed={c['crypto_envelope']}"
+                )
+            elif atype == "refusal":
+                print(
+                    f"VERIFIED refusal action={result.get('action_taken')} "
+                    f"resource={result.get('resource_uri')}"
                 )
             else:
                 c = result["checked"]

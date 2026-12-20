@@ -1,0 +1,389 @@
+{
+  "audit_id": "audit-4eeff240c4fe",
+  "content_sha256": "826c96c63cd4db98072eb467714260cca3368dd2acb811e5a8160de20ae3574e",
+  "crypto_envelope": {
+    "alg": "Ed25519",
+    "attestation_level": "self_signed",
+    "key_id": "mlock-audit-ed25519",
+    "payload_sha256": "e91b78654dfd0dd115bbe0f14d2b8c3d06d46ec89f888c870a74cabd3bef34f1",
+    "pqc_pub_key_ref": null,
+    "pqc_reserved_alg": "ML-DSA-65",
+    "pqc_sig": null,
+    "public_key_b64": "XS8xrGOjBVjmWJoLEEHy+srMZtSFxNFdO3eLvsnWf9A=",
+    "signature_b64": "x5BAa/yXjg7yOcvyY4VOTcI5+oaKGljZa5AGkftfARVPeSSora+y1LgLXOiG1rHFTAjqb5qmDeI0288dWq0lDw=="
+  },
+  "detectors": {
+    "keel_offload": {
+      "consecutive_bash_burst_calls": 7728,
+      "consecutive_identical_read_glob_grep": 1230,
+      "estimated_offload_tokens": 3071820,
+      "explicit_mechanical_cmd_cycles": 0,
+      "measured_offload_tokens": 1427029,
+      "offload_share_pct": 27.74,
+      "offload_tokens_is_estimate": false,
+      "repeated_unchanged_read_in_session": 875,
+      "top_offload_classes": [
+        {
+          "class": "SHELL_BURST_3PLUS",
+          "count": 7728
+        },
+        {
+          "class": "consec_READ",
+          "count": 836
+        },
+        {
+          "class": "reread_READ",
+          "count": 580
+        },
+        {
+          "class": "consec_GREP",
+          "count": 242
+        },
+        {
+          "class": "reread_GREP",
+          "count": 193
+        },
+        {
+          "class": "consec_GLOB",
+          "count": 150
+        },
+        {
+          "class": "reread_GLOB",
+          "count": 97
+        },
+        {
+          "class": "reread_READ_FILE",
+          "count": 5
+        },
+        {
+          "class": "consec_READ_FILE",
+          "count": 2
+        }
+      ],
+      "total_candidate_signals": 9833,
+      "unique_candidate_calls": 9833
+    },
+    "mlock_compaction_drift": {
+      "compaction_gap_threshold_calls": 10,
+      "distinct_reread_files": 466,
+      "post_gap_unedited_rereads": 151,
+      "session_call_distribution": {
+        "max": 1687,
+        "median": 9.0,
+        "min": 1,
+        "p90": 60.0,
+        "p95": 135.0
+      },
+      "sessions_ge_150_calls": 45,
+      "sessions_ge_40_calls": 145,
+      "sessions_ge_80_calls": 69,
+      "sessions_total": 1005,
+      "sessions_with_post_gap_reread": 48,
+      "total_unedited_rereads": 2105,
+      "worst_reread_gap_calls": 76
+    },
+    "paired_receipts": {
+      "all_pairs_merkle_root": "b92584325cd818e51c811a3bdeea7ceee11a3f2b0fa539f9e1728490174369c8",
+      "base_rate_q": 0.038983,
+      "bernoulli_variance": 0.037463,
+      "by_repo": {
+        "burstiness": {
+          "fail": 13,
+          "paired": 506,
+          "pass": 493
+        },
+        "friendlyface": {
+          "fail": 3,
+          "paired": 59,
+          "pass": 56
+        },
+        "frontier-alpha": {
+          "fail": 25,
+          "paired": 305,
+          "pass": 280
+        },
+        "meta-vengine": {
+          "fail": 2,
+          "paired": 45,
+          "pass": 43
+        },
+        "metaventions": {
+          "fail": 1,
+          "paired": 160,
+          "pass": 159
+        },
+        "researchgravity": {
+          "fail": 2,
+          "paired": 105,
+          "pass": 103
+        }
+      },
+      "fail_count": 46,
+      "is_circular_self_label": false,
+      "mean_brier_uninformative_prior_0_5": 0.25,
+      "n_failed_edits_excluded": 1163,
+      "n_paired": 1180,
+      "n_total_edits_writes": 8167,
+      "n_unpaired": 5824,
+      "oracle_sources": {
+        "claude_tool_events_exec_outcome": 1180
+      },
+      "pairing_policy": "most_recent_successful_edit_to_next_exec",
+      "pass_count": 1134,
+      "schema": "metaventions.paired_receipt.v0.1",
+      "signed_sample_count": 10,
+      "update3_gates": {
+        "base_rate_band": [
+          0.05,
+          0.95
+        ],
+        "base_rate_in_band": false,
+        "external_non_circular_oracle": true,
+        "pilot_min_n": 500,
+        "pilot_min_positives": 10,
+        "pilot_n_met": true,
+        "pilot_n_progress_pct": 100.0,
+        "public_min_n": 1000,
+        "public_min_positives": 30,
+        "public_n_met": true,
+        "public_n_progress_pct": 100.0,
+        "ready_for_internal_pilot": false,
+        "ready_for_public_claim": false
+      },
+      "wilson_95_ci": {
+        "k": 46,
+        "lower": 0.029352,
+        "n": 1180,
+        "rate": 0.038983,
+        "upper": 0.051606
+      }
+    },
+    "sigthrash_v2": {
+      "alerts_total": 3040,
+      "detector_breakdown": {
+        "EXACT_BRENT": 1073,
+        "NON_NOVEL_REVISIT": 1730,
+        "STALL_BUDGET": 237
+      },
+      "escalation_counts": {
+        "COOLDOWN_2_DERIVED": 1495,
+        "HALT_3": 1545,
+        "PIN_PROMOTE_2": 0,
+        "QUARANTINE_3": 0,
+        "WARN_1": 1495
+      },
+      "estimated_recoverable_tokens": 530180,
+      "estimated_tokens_total": 11680320,
+      "measured_recoverable_tokens": 822879,
+      "measured_tokens_total": 14656720,
+      "recoverable_calls_pct": 4.36,
+      "recoverable_tokens_is_estimate": false,
+      "recoverable_tool_calls": 1545,
+      "sessions_affected": 467,
+      "sessions_affected_pct": 46.47,
+      "sessions_with_halt_3": 256,
+      "stall_budget_alerts": 237,
+      "structural_loop_alerts": 2803,
+      "token_estimation_basis": {
+        "BASH": 300,
+        "DEFAULT": 250,
+        "EDIT": 320,
+        "GLOB": 180,
+        "GREP": 260,
+        "READ": 420,
+        "WRITE": 380
+      },
+      "token_source": "mixed_measured_and_estimated",
+      "top_thrashing_tool_classes": [
+        {
+          "count": 694,
+          "tool_class": "READ"
+        },
+        {
+          "count": 260,
+          "tool_class": "EDIT"
+        },
+        {
+          "count": 192,
+          "tool_class": "GREP"
+        },
+        {
+          "count": 174,
+          "tool_class": "BASH"
+        },
+        {
+          "count": 147,
+          "tool_class": "GLOB"
+        },
+        {
+          "count": 57,
+          "tool_class": "WRITE"
+        },
+        {
+          "count": 6,
+          "tool_class": "SENDMESSAGE"
+        },
+        {
+          "count": 4,
+          "tool_class": "MCP__NOTEBOOKLM__SOURCE_ADD"
+        },
+        {
+          "count": 3,
+          "tool_class": "READ_FILE"
+        },
+        {
+          "count": 2,
+          "tool_class": "OPAQUE_EXEC"
+        }
+      ],
+      "worst_revisit_streak": 21
+    }
+  },
+  "generated_at_utc": "2026-12-20T02:27:03.208618Z",
+  "pqc_reserved_alg": "ML-DSA-65",
+  "privacy_posture": {
+    "allow_repos": [
+      "meta-vengine",
+      "darwin-immune",
+      "frontier-alpha",
+      "researchgravity",
+      "metaventions",
+      "burstiness",
+      "friendlyface",
+      "agenticos"
+    ],
+    "deny_keywords_count": 24,
+    "deny_policy_sha256": "c93636e9f84a2ae7b587d69ce3806a98c2a9f1456e11d104c83f1f79459e3edd",
+    "raw_deny_terms_echoed": false,
+    "raw_host_paths_emitted": false,
+    "redacted": true,
+    "secret_lines_dropped": 1,
+    "secret_prefix_filter": true
+  },
+  "public_key_b64": "XS8xrGOjBVjmWJoLEEHy+srMZtSFxNFdO3eLvsnWf9A=",
+  "schema": "mlock.audit_report.v0.1",
+  "scope_and_non_leakage": {
+    "external_outcome_confirmed": true,
+    "pairing_disclosure": "Edit/Write -> next Exec pairs use external execution outcomes (success/exit_code/error_marker) with is_circular_self_label=false. When raw Bash command text is unavailable, outcome reflects the subsequent shell execution in the same session rather than an isolated pytest-only run.",
+    "proves_byte_commitment_only": true,
+    "proves_factual_truth": false,
+    "proves_no_data_exfiltration": false,
+    "raw_paths_excluded": true,
+    "raw_secrets_excluded": true,
+    "token_accounting_disclosure": "token_source=mixed_measured_and_estimated. Measured tokens come strictly from trace fields (input_tokens, output_tokens, cache_read_tokens). When absent, deterministic per-class call-to-token estimates are reported separately and flagged with *_is_estimate=true."
+  },
+  "trace_summary": {
+    "date_range_utc": {
+      "first": "2026-01-09T13:27:46Z",
+      "last": "2026-12-20T02:24:02Z"
+    },
+    "denied_dropped": 26385,
+    "events_kept": 35446,
+    "files_count": 2,
+    "formats_detected": {
+      "antigravity_transcript": 135,
+      "claude_tool_events": 35311
+    },
+    "input_formats": {
+      "antigravity_transcript": 135,
+      "claude_tool_events": 35311
+    },
+    "malformed_dropped": 0,
+    "no_event_lines": 107,
+    "not_allowed_dropped": 146986,
+    "repo_counts": {
+      "burstiness": 8902,
+      "darwin-immune": 20,
+      "friendlyface": 3903,
+      "frontier-alpha": 14211,
+      "meta-vengine": 483,
+      "metaventions": 3603,
+      "repo_0a0b8e82": 3,
+      "repo_13f9abf4": 1,
+      "repo_385ece9a": 1,
+      "repo_5493b014": 1,
+      "repo_67ce3766": 1,
+      "repo_6e3b355b": 1,
+      "repo_7091a1de": 2,
+      "repo_8a74145f": 1,
+      "repo_95d9763d": 1,
+      "repo_a4020302": 1,
+      "repo_cc86742c": 1,
+      "repo_e8bd0ae4": 1,
+      "repo_f7ba4aad": 1,
+      "researchgravity": 4122,
+      "unscoped": 186
+    },
+    "schemes_observed": {
+      "fs://": 19157,
+      "generic://": 1888,
+      "mcp://": 2000,
+      "shell://": 12401
+    },
+    "sessions_audited": 1005,
+    "top_tools": [
+      {
+        "count": 12353,
+        "tool": "Bash"
+      },
+      {
+        "count": 9212,
+        "tool": "Read"
+      },
+      {
+        "count": 6548,
+        "tool": "Edit"
+      },
+      {
+        "count": 1600,
+        "tool": "Write"
+      },
+      {
+        "count": 1223,
+        "tool": "Grep"
+      },
+      {
+        "count": 516,
+        "tool": "Glob"
+      },
+      {
+        "count": 476,
+        "tool": "TaskUpdate"
+      },
+      {
+        "count": 271,
+        "tool": "ToolSearch"
+      },
+      {
+        "count": 259,
+        "tool": "TaskCreate"
+      },
+      {
+        "count": 166,
+        "tool": "mcp__claude-in-chrome__computer"
+      },
+      {
+        "count": 151,
+        "tool": "mcp__playwright__browser_navigate"
+      },
+      {
+        "count": 146,
+        "tool": "Agent"
+      },
+      {
+        "count": 143,
+        "tool": "SendMessage"
+      },
+      {
+        "count": 139,
+        "tool": "mcp__notebooklm__source_add"
+      },
+      {
+        "count": 138,
+        "tool": "mcp__playwright__browser_take_screenshot"
+      }
+    ],
+    "total_lines_scanned": 208840
+  },
+  "version": "0.3.0"
+}
