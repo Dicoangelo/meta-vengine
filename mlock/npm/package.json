@@ -1,0 +1,38 @@
+{
+  "name": "@metaventions/mlock-verify",
+  "version": "0.3.0",
+  "description": "Standalone zero-dependency Ed25519, RFC 8785 JCS, and Merkle verifier for BoundaryCore mlock-lease artifacts (Node CLI and browser WebCrypto ESM).",
+  "type": "module",
+  "license": "MIT",
+  "author": "Dico Angelo (Metaventions AI)",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Dicoangelo/meta-vengine.git",
+    "directory": "mlock/npm"
+  },
+  "homepage": "https://github.com/Dicoangelo/meta-vengine/tree/main/mlock/npm",
+  "keywords": [
+    "mlock-lease",
+    "boundarycore",
+    "ed25519",
+    "jcs",
+    "rfc8785",
+    "merkle",
+    "webcrypto",
+    "verifier"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "bin": {
+    "mlock-verify": "./verify.mjs"
+  },
+  "exports": {
+    ".": "./verify.mjs"
+  },
+  "files": [
+    "verify.mjs",
+    "README.md"
+  ],
+  "dependencies": {}
+}

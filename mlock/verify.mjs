@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 /**
  * Standalone zero-dependency cross-language verifier for mlock-lease artifacts.
  *
