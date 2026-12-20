@@ -991,6 +991,47 @@ def test_verify_mjs_vault_proof_and_merkle_interop(tmp_path: Path) -> None:
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="node runtime required")
+def test_verify_mjs_symlink_cli_entrypoint(tmp_path: Path) -> None:
+    link_path = tmp_path / "verify_link.mjs"
+    link_path.symlink_to(VERIFY_MJS)
+
+    r_ok = subprocess.run(
+        ["node", str(link_path), str(DEMO_BUNDLE_PATH)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert r_ok.returncode == 0, r_ok.stdout + r_ok.stderr
+    assert "VERIFIED bundle" in r_ok.stdout
+
+    demo_obj = json.loads(DEMO_BUNDLE_PATH.read_text(encoding="utf-8"))
+    demo_obj["lease"]["step0_goal"] += "!"
+    tampered_path = tmp_path / "tampered_symlink_demo.json"
+    tampered_path.write_text(json.dumps(demo_obj), encoding="utf-8")
+
+    r_bad = subprocess.run(
+        ["node", str(link_path), str(tampered_path)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert r_bad.returncode == 1
+    assert "FAIL" in r_bad.stdout
+
+    # Also verify via /tmp path directly when /tmp is symlinked (e.g., macOS /private/tmp).
+    tmp_verify = Path("/tmp/mv-v03/mlock/verify.mjs")
+    if tmp_verify.exists() and tmp_verify.resolve() == VERIFY_MJS.resolve():
+        r_tmp_bad = subprocess.run(
+            ["node", str(tmp_verify), str(tampered_path)],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        assert r_tmp_bad.returncode == 1
+        assert "FAIL" in r_tmp_bad.stdout
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node runtime required")
 def test_verify_mjs_esm_exports_and_no_em_dashes() -> None:
     script = (
         f"import {{ canonicalJcs, sha256Hex, verifyMerkleProof, verifyEd25519, verifyMlockArtifact }} "

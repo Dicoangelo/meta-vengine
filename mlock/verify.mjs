@@ -1054,8 +1054,20 @@ async function _runCli() {
 }
 
 if (_isNodeRuntime() && Array.isArray(process.argv) && process.argv[1]) {
-  const { pathToFileURL } = await import("node:url");
-  if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const [{ realpathSync }, { resolve }, { fileURLToPath }] = await Promise.all([
+    import("node:fs"),
+    import("node:path"),
+    import("node:url"),
+  ]);
+  const _canonicalPath = (p) => {
+    const resolved = resolve(p);
+    try {
+      return realpathSync(resolved);
+    } catch {
+      return resolved;
+    }
+  };
+  if (_canonicalPath(fileURLToPath(import.meta.url)) === _canonicalPath(process.argv[1])) {
     await _runCli();
   }
 }
