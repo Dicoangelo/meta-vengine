@@ -26,10 +26,10 @@ def _write_jsonl(path: Path, rows: list[dict[str, object] | str]) -> Path:
 
 
 def test_version_and_pyproject_zero_dependencies() -> None:
-    assert __version__ == "0.2.0"
+    assert __version__ == "0.3.0"
     pyproject = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
     assert 'name = "mlock-lease"' in pyproject
-    assert 'version = "0.2.0"' in pyproject
+    assert 'version = "0.3.0"' in pyproject
     assert "dependencies = []" in pyproject
     assert 'mlock = "mlock.cli:main"' in pyproject
 

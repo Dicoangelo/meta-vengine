@@ -4,15 +4,15 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mlock-lease"
-version = "0.2.0"
-description = "Pure-stdlib runtime boundary enforcement, SIGTHRASH v2 loop halting, paired receipt ledger, and read-only shadow trace auditor."
+version = "0.3.0"
+description = "Pure-stdlib universal HTTP/SSE/MCP proxy, lossless virtual-memory compaction vault, 7-format shadow trace auditor, SIGTHRASH v2 loop halting, and standalone JS/WebCrypto verifier."
 readme = "mlock/README.md"
 requires-python = ">=3.10"
 license = { file = "LICENSE" }
 authors = [
     { name = "Dico Angelo" },
 ]
-keywords = ["agents", "runtime-governance", "ed25519", "sigthrash", "audit"]
+keywords = ["agents", "runtime-governance", "ed25519", "sigthrash", "audit", "mcp", "lossless-compaction"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
@@ -34,3 +34,6 @@ mlock = "mlock.cli:main"
 
 [tool.setuptools]
 packages = ["mlock"]
+
+[tool.setuptools.package-data]
+mlock = ["verify.mjs"]
