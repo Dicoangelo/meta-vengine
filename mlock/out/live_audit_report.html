@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Metaventions AI | Runtime Boundary Audit Report (audit-df693c3db1ad)</title>
+<style>
+  :root {
+    --bg: #05070D;
+    --surface: #0D1120;
+    --surface-2: #12172B;
+    --border: rgba(139, 92, 246, 0.28);
+    --text: #F1F5F9;
+    --muted: #94A3B8;
+    --amethyst: #8B5CF6;
+    --cyan: #22D3EE;
+    --ok: #34D399;
+    --warn: #FBBF24;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: radial-gradient(circle at 12% 0%, rgba(139,92,246,0.16), transparent 42%),
+                radial-gradient(circle at 90% 10%, rgba(34,211,238,0.10), transparent 38%),
+                var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
+    line-height: 1.5;
+    padding: 32px 20px 56px;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; }
+  header {
+    border: 1px solid var(--border);
+    background: linear-gradient(135deg, rgba(13,17,32,0.96), rgba(18,23,43,0.92));
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 24px;
+  }
+  .eyebrow {
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    font-weight: 600;
+  }
+  h1 { margin: 8px 0 10px; font-size: 28px; letter-spacing: -0.02em; }
+  h2 { margin: 0 0 12px; font-size: 18px; color: #E2E8F0; border-bottom: 1px solid rgba(148,163,184,0.18); padding-bottom: 8px; }
+  h3 { margin: 16px 0 8px; font-size: 14px; color: var(--cyan); text-transform: uppercase; letter-spacing: 0.08em; }
+  .meta { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--muted); margin-top: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .badge-ok { background: rgba(52,211,153,0.15); color: var(--ok); border: 1px solid rgba(52,211,153,0.45); }
+  .badge-warn { background: rgba(251,191,36,0.15); color: var(--warn); border: 1px solid rgba(251,191,36,0.45); }
+  .badge-amethyst { background: rgba(139,92,246,0.18); color: #C4B5FD; border: 1px solid rgba(139,92,246,0.45); }
+  .grid-kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 24px; }
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .kpi .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+  .kpi .value { font-size: 26px; font-weight: 700; margin-top: 4px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: #FFFFFF; }
+  .kpi .sub { font-size: 11px; color: var(--cyan); margin-top: 2px; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px;
+    margin-bottom: 20px;
+  }
+  .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid rgba(148,163,184,0.12); text-align: left; }
+  th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+  td.num, th.num { text-align: right; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .chart-svg { width: 100%; height: auto; margin: 6px 0; }
+  .progress { height: 10px; background: #1A2036; border-radius: 999px; overflow: hidden; margin: 6px 0 4px; }
+  .progress > span { display: block; height: 100%; background: linear-gradient(90deg, var(--amethyst), var(--cyan)); }
+  .code {
+    background: #080B14;
+    border: 1px solid rgba(34,211,238,0.25);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    color: #E2E8F0;
+    overflow-x: auto;
+    word-break: break-all;
+  }
+  .muted { color: var(--muted); font-size: 12px; }
+  ul { margin: 8px 0; padding-left: 20px; }
+  li { margin-bottom: 4px; font-size: 13px; color: #CBD5E1; }
+  footer { text-align: center; font-size: 12px; color: var(--muted); margin-top: 28px; }
+  @media print {
+    body { background: #FFFFFF; color: #0F172A; padding: 12px; }
+    header, .kpi, .card { background: #FFFFFF; border: 1px solid #CBD5E1; break-inside: avoid; }
+    h1, h2, .kpi .value, td, th, li { color: #0F172A; }
+    .eyebrow, .kpi .sub, h3 { color: #4C1D95; }
+    .muted { color: #475569; }
+    .code { background: #F8FAFC; color: #0F172A; border: 1px solid #CBD5E1; }
+    svg text { fill: #0F172A; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Metaventions AI | BoundaryCore mlock-lease v0.2.0 | Shadow Trace Audit</div>
+    <h1>Executive Runtime Reliability &amp; Token-Drift Audit</h1>
+    <p class="muted" style="margin:0;">Read-only empirical analysis over privacy-filtered agent execution traces. Signed offline with Ed25519 + RFC 8785 JCS. Zero external CDN dependencies.</p>
+    <div class="meta">
+      <span>AUDIT: audit-df693c3db1ad</span>
+      <span>UTC: 2026-12-20T01:23:43.441585Z</span>
+      <span>KEY: mlock-audit-ed25519</span>
+      <span>PQC SLOT: ML-DSA-65 (reserved)</span>
+      <span class="pill badge-amethyst">Ed25519 Signed</span>
+    </div>
+    <div class="code" style="margin-top:12px;">content_sha256: 383c1739800667dca10a2cca92c4e2275faad11642dbd6313f99611c43541624</div>
+  </header>
+
+  <section class="grid-kpi">
+    <div class="kpi">
+      <div class="label">Events Scanned</div>
+      <div class="value">208,445</div>
+      <div class="sub">26,363 denied dropped</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Events Kept</div>
+      <div class="value">35,311</div>
+      <div class="sub">1,004 sessions audited</div>
+    </div>
+    <div class="kpi">
+      <div class="label">SIGTHRASH v2 Alerts</div>
+      <div class="value">3,031</div>
+      <div class="sub">1,540 HALT_3 loops | 466 sessions</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Recoverable Calls</div>
+      <div class="value">1,540</div>
+      <div class="sub">528,920 est.</div>
+    </div>
+    <div class="kpi">
+      <div class="label">KEEL Offload Signals</div>
+      <div class="value">9,816</div>
+      <div class="sub">3,067,680 est.</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Paired Oracle N</div>
+      <div class="value">1,180</div>
+      <div class="sub">q = 0.0390 fail rate</div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>1. Privacy, Isolation &amp; Trace Scope</h2>
+    <div class="two-col">
+      <div>
+        <ul>
+          <li><strong>Redaction mode:</strong> ON (hashed session IDs &amp; repo-relative path hashes; zero raw host paths or emails emitted)</li>
+          <li><strong>Allowed repos filter:</strong> meta-vengine, darwin-immune, frontier-alpha, researchgravity, metaventions, burstiness, friendlyface, agenticos</li>
+          <li><strong>Deny policy:</strong> 23 terms dropped before parsing (policy SHA-256: <code>e845d3420ec4e2e7</code>; terms not echoed)</li>
+          <li><strong>Secret prefix filter:</strong> enabled</li>
+          <li><strong>Trace window (UTC):</strong> 2026-01-09T13:27:46Z to 2026-09-06T21:41:37Z</li>
+          <li><strong>Input formats:</strong> {&quot;claude_tool_events&quot;: 35311}</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Events by Repository</h3>
+        <table>
+          <thead><tr><th>Repo</th><th class="num">Events</th></tr></thead>
+          <tbody><tr><td>frontier-alpha</td><td class='num'>14,211</td></tr><tr><td>burstiness</td><td class='num'>8,902</td></tr><tr><td>researchgravity</td><td class='num'>4,121</td></tr><tr><td>friendlyface</td><td class='num'>3,903</td></tr><tr><td>metaventions</td><td class='num'>3,603</td></tr><tr><td>meta-vengine</td><td class='num'>482</td></tr><tr><td>unscoped</td><td class='num'>89</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>2. Detector 1: SIGTHRASH v2 Shadow Replay</h2>
+    <div class="two-col">
+      <div>
+        <svg viewBox="0 0 560 162" class="chart-svg" role="img" aria-label="Detector breakdown chart">
+<text x="0" y="23" fill="#CBD5E1" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">WARN_1 (advisory)</text>
+<rect x="210" y="11" width="264" height="15" rx="4" fill="#181C2E" />
+<rect x="210" y="11" width="255" height="15" rx="4" fill="#22D3EE" />
+<text x="484" y="23" fill="#F8FAFC" font-size="12" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">1,491</text>
+<text x="0" y="53" fill="#CBD5E1" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">PIN_PROMOTE_2</text>
+<rect x="210" y="41" width="264" height="15" rx="4" fill="#181C2E" />
+<text x="484" y="53" fill="#F8FAFC" font-size="12" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">0</text>
+<text x="0" y="83" fill="#CBD5E1" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">COOLDOWN_2 (derived)</text>
+<rect x="210" y="71" width="264" height="15" rx="4" fill="#181C2E" />
+<rect x="210" y="71" width="255" height="15" rx="4" fill="#818CF8" />
+<text x="484" y="83" fill="#F8FAFC" font-size="12" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">1,491</text>
+<text x="0" y="113" fill="#CBD5E1" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">QUARANTINE_3</text>
+<rect x="210" y="101" width="264" height="15" rx="4" fill="#181C2E" />
+<text x="484" y="113" fill="#F8FAFC" font-size="12" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">0</text>
+<text x="0" y="143" fill="#CBD5E1" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">HALT_3 (loop halt)</text>
+<rect x="210" y="131" width="264" height="15" rx="4" fill="#181C2E" />
+<rect x="210" y="131" width="264" height="15" rx="4" fill="#8B5CF6" />
+<text x="484" y="143" fill="#F8FAFC" font-size="12" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">1,540</text>
+</svg>
+        <p class="muted">Structural loops: <strong>2,796</strong> | Stall-budget alerts: <strong>235</strong> | Worst revisit streak: <strong>21</strong> | Sessions affected: <strong>466 (46.41%)</strong> | Token source: <code>estimated_deterministic</code></p>
+      </div>
+      <div>
+        <h3>Top Thrashing Tool Classes</h3>
+        <table>
+          <thead><tr><th>Tool Class</th><th class="num">HALT/Revisit 3+</th></tr></thead>
+          <tbody><tr><td>READ</td><td class='num'>694</td></tr><tr><td>EDIT</td><td class='num'>260</td></tr><tr><td>GREP</td><td class='num'>192</td></tr><tr><td>BASH</td><td class='num'>174</td></tr><tr><td>GLOB</td><td class='num'>147</td></tr><tr><td>WRITE</td><td class='num'>57</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>3. Detector 2: KEEL-Style Deterministic Offload Analyzer</h2>
+    <div class="two-col">
+      <div>
+        <svg viewBox="0 0 560 132" class="chart-svg" role="img" aria-label="Detector breakdown chart">
+<text x="0" y="23" fill="#CBD5E1" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">Consec identical read/glob/grep</text>
+<rect x="210" y="11" width="264" height="15" rx="4" fill="#181C2E" />
+<rect x="210" y="11" width="42" height="15" rx="4" fill="#22D3EE" />
+<text x="484" y="23" fill="#F8FAFC" font-size="12" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">1,228</text>
+<text x="0" y="53" fill="#CBD5E1" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">Unchanged session re-reads</text>
+<rect x="210" y="41" width="264" height="15" rx="4" fill="#181C2E" />
+<rect x="210" y="41" width="29" height="15" rx="4" fill="#8B5CF6" />
+<text x="484" y="53" fill="#F8FAFC" font-size="12" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">870</text>
+<text x="0" y="83" fill="#CBD5E1" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">Shell burst (3+ consec)</text>
+<rect x="210" y="71" width="264" height="15" rx="4" fill="#181C2E" />
+<rect x="210" y="71" width="264" height="15" rx="4" fill="#6366F1" />
+<text x="484" y="83" fill="#F8FAFC" font-size="12" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">7,718</text>
+<text x="0" y="113" fill="#CBD5E1" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">Explicit mech cmd repeats</text>
+<rect x="210" y="101" width="264" height="15" rx="4" fill="#181C2E" />
+<text x="484" y="113" fill="#F8FAFC" font-size="12" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">0</text>
+</svg>
+        <p class="muted">Consecutive identical read/glob/grep: <strong>1,228</strong> | Shell bursts (3+ consecutive): <strong>7,718</strong> | Offload token total: <strong>3,067,680 est.</strong></p>
+      </div>
+      <div>
+        <h3>Top Observed Tools (Kept Corpus)</h3>
+        <table>
+          <thead><tr><th>Tool</th><th class="num">Calls</th></tr></thead>
+          <tbody><tr><td>Bash</td><td class='num'>12,353</td></tr><tr><td>Read</td><td class='num'>9,212</td></tr><tr><td>Edit</td><td class='num'>6,548</td></tr><tr><td>Write</td><td class='num'>1,600</td></tr><tr><td>Grep</td><td class='num'>1,223</td></tr><tr><td>Glob</td><td class='num'>516</td></tr><tr><td>TaskUpdate</td><td class='num'>476</td></tr><tr><td>ToolSearch</td><td class='num'>271</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>4. Detector 3: Long-Session MLOCK Compaction-Drift Exposure</h2>
+    <div class="two-col">
+      <div><svg viewBox="0 0 560 132" class="chart-svg" role="img" aria-label="Detector breakdown chart">
+<text x="0" y="23" fill="#CBD5E1" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">Sessions &gt;= 40 calls</text>
+<rect x="210" y="11" width="264" height="15" rx="4" fill="#181C2E" />
+<rect x="210" y="11" width="264" height="15" rx="4" fill="#22D3EE" />
+<text x="484" y="23" fill="#F8FAFC" font-size="12" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">144</text>
+<text x="0" y="53" fill="#CBD5E1" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">Sessions &gt;= 80 calls</text>
+<rect x="210" y="41" width="264" height="15" rx="4" fill="#181C2E" />
+<rect x="210" y="41" width="124" height="15" rx="4" fill="#818CF8" />
+<text x="484" y="53" fill="#F8FAFC" font-size="12" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">68</text>
+<text x="0" y="83" fill="#CBD5E1" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">Sessions &gt;= 150 calls</text>
+<rect x="210" y="71" width="264" height="15" rx="4" fill="#181C2E" />
+<rect x="210" y="71" width="82" height="15" rx="4" fill="#8B5CF6" />
+<text x="484" y="83" fill="#F8FAFC" font-size="12" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">45</text>
+<text x="0" y="113" fill="#CBD5E1" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">Post-gap re-read sessions</text>
+<rect x="210" y="101" width="264" height="15" rx="4" fill="#181C2E" />
+<rect x="210" y="101" width="88" height="15" rx="4" fill="#A855F7" />
+<text x="484" y="113" fill="#F8FAFC" font-size="12" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">48</text>
+</svg></div>
+      <div>
+        <table>
+          <thead><tr><th>Metric</th><th class="num">Value</th></tr></thead>
+          <tbody>
+            <tr><td>Sessions audited</td><td class="num">1,004</td></tr>
+            <tr><td>Median / p90 / p95 / max calls</td><td class="num">9.0 / 59.7 / 133.5 / 1687</td></tr>
+            <tr><td>Total unedited file re-reads</td><td class="num">2,098</td></tr>
+            <tr><td>Post-gap (&gt;= 10 calls) re-reads</td><td class="num">151</td></tr>
+            <tr><td>Distinct re-read files</td><td class="num">463</td></tr>
+            <tr><td>Worst gap between identical reads</td><td class="num">76 calls</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>5. Detector 4: External-Oracle Paired Receipts &amp; Update 3 Gates</h2>
+    <div class="two-col">
+      <div>
+        <table>
+          <thead><tr><th>Metric</th><th class="num">Value</th></tr></thead>
+          <tbody>
+            <tr><td>Total Edit / Write calls</td><td class="num">8,148</td></tr>
+            <tr><td>Paired (Receipt_0, Receipt_1) N</td><td class="num">1,180</td></tr>
+            <tr><td>Pass / Fail outcomes</td><td class="num">1,134 / 46</td></tr>
+            <tr><td>Fail base rate q</td><td class="num">0.038983</td></tr>
+            <tr><td>Wilson 95% CI</td><td class="num">[0.029352, 0.051606]</td></tr>
+            <tr><td>is_circular_self_label</td><td class="num">false</td></tr>
+            <tr><td>All-pairs Merkle root</td><td class="num"><code>b92584325cd818e5...</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <h3>Update 3 Gate Readiness</h3>
+        <div>Internal Pilot (N &gt;= 500): <span class="pill badge-warn">PENDING</span> (100.0%)</div>
+        <div class="progress"><span style="width:100.0%"></span></div>
+        <div style="margin-top:10px;">Public Claim (N &gt;= 1000): <span class="pill badge-warn">PENDING</span> (100.0%)</div>
+        <div class="progress"><span style="width:100.0%"></span></div>
+        <p class="muted" style="margin-top:10px;">Base-rate band [0.05, 0.95]: <strong>OUT OF BAND</strong>. Gate status reflects raw empirical observations without threshold adjustment.</p>
+      </div>
+    </div>
+    <h3>Paired Outcomes by Repository</h3>
+    <table>
+      <thead><tr><th>Repo</th><th class="num">Paired N</th><th class="num">Pass</th><th class="num">Fail</th><th class="num">Fail Rate</th></tr></thead>
+      <tbody><tr><td>burstiness</td><td class='num'>506</td><td class='num'>493</td><td class='num'>13</td><td class='num'>2.57%</td></tr><tr><td>frontier-alpha</td><td class='num'>305</td><td class='num'>280</td><td class='num'>25</td><td class='num'>8.20%</td></tr><tr><td>metaventions</td><td class='num'>160</td><td class='num'>159</td><td class='num'>1</td><td class='num'>0.62%</td></tr><tr><td>researchgravity</td><td class='num'>105</td><td class='num'>103</td><td class='num'>2</td><td class='num'>1.90%</td></tr><tr><td>friendlyface</td><td class='num'>59</td><td class='num'>56</td><td class='num'>3</td><td class='num'>5.08%</td></tr><tr><td>meta-vengine</td><td class='num'>45</td><td class='num'>43</td><td class='num'>2</td><td class='num'>4.44%</td></tr></tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>6. Epistemic Scope, Non-Leakage &amp; Offline Verification</h2>
+    <ul>
+      <li><code>proves_byte_commitment_only</code>: <strong>true</strong></li>
+      <li><code>proves_factual_truth</code>: <strong>false</strong></li>
+      <li><code>proves_no_data_exfiltration</code>: <strong>false</strong></li>
+      <li><strong>Token accounting:</strong> token_source=estimated_deterministic. Measured tokens come strictly from trace fields (input_tokens, output_tokens, cache_read_tokens). When absent, deterministic per-class call-to-token estimates are reported separately and flagged with *_is_estimate=true.</li>
+      <li><strong>Pairing disclosure:</strong> Edit/Write -&gt; next Exec pairs use external execution outcomes (success/exit_code/error_marker) with is_circular_self_label=false. When raw Bash command text is unavailable, outcome reflects the subsequent shell execution in the same session rather than an isolated pytest-only run.</li>
+    </ul>
+    <h3>Verify Offline (Zero Dependencies)</h3>
+    <div class="code">mlock verify live_audit_report.json</div>
+  </section>
+
+  <footer>Metaventions AI | BoundaryCore mlock-lease v0.2.0 | Pure Python 3.10+ stdlib | Print or export as PDF via browser print dialog.</footer>
+</div>
+</body>
+</html>

@@ -1,8 +1,8 @@
-# BoundaryCore `mlock-lease` v0.1.0
+# BoundaryCore `mlock-lease` v0.2.0
 
-Pure Python 3.10+ stdlib runtime control package for Metaventions BoundaryCore. It keeps Step-0 mission rules immutable across context compaction and hibernation wakes, halts evasive non-progress tool loops, bounds dynamic context pinning via ConstraintRank deduplication, and produces offline-verifiable Ed25519-signed evidence bundles.
+Pure Python 3.10+ stdlib runtime control package, unified CLI, and read-only shadow trace auditor for Metaventions BoundaryCore. It keeps Step-0 mission rules immutable across context compaction and hibernation wakes, halts evasive non-progress tool loops, bounds dynamic context pinning via ConstraintRank deduplication, audits real JSONL agent traces with strict privacy redaction, and produces offline-verifiable Ed25519-signed evidence bundles.
 
-Zero third-party dependencies. Zero subprocess `openssl` calls. Post-quantum algorithm fields carry `pqc_reserved_alg: "ML-DSA-65"` metadata slots only (no home-rolled ML-DSA signing math).
+Zero third-party dependencies (`dependencies = []` in `pyproject.toml`). Zero subprocess `openssl` calls. Post-quantum algorithm fields carry `pqc_reserved_alg: "ML-DSA-65"` metadata slots only (no home-rolled ML-DSA signing math).
 
 ## Problem Statement
 
@@ -12,17 +12,34 @@ Long-horizon coding and tool-use agents fail silently when context compaction dr
 - `arXiv:2612.28020` (re-read/edit thrashing and non-progress loop termination)
 - `arXiv:2612.27996` (cryptographic provenance and externally resolved outcome receipts)
 
-## Quickstart and Offline Verification
+## Installation and Unified CLI (`mlock`)
 
 ```bash
-# 1. Run the 90-second anchor demo and write a signed bundle
-python3 mlock/demo_90s.py
+# Install editable with zero runtime dependencies (Python >= 3.10)
+pip install --no-deps -e .
 
-# 2. Verify the signed bundle completely offline (exit 0 on valid, 1 on tamper)
-python3 mlock/verify.py mlock/out/demo_bundle.json
+# 1. Run the 90-second anchor demo and write a signed bundle
+mlock demo --out mlock/out/demo_bundle.json
+
+# 2. Verify a demo bundle, signed audit report, or paired summary offline
+mlock verify mlock/out/demo_bundle.json
+mlock verify mlock/out/live_audit_report.json
+mlock verify mlock/out/paired_receipts_summary.json --quiet
 
 # 3. Reproduce the preregistered 4-arm 290-task benchmark (seed=42)
-python3 mlock/benchmark.py
+mlock benchmark --seed 42 --out mlock/out/benchmark_report.json
+
+# 4. Run the read-only privacy-filtered shadow trace auditor
+mlock audit /path/to/tool-events.jsonl \
+  --allow-repos repo-a,repo-b \
+  --deny-keywords client-a,private-term \
+  --redact \
+  --out-json mlock/out/live_audit_report.json \
+  --out-html mlock/out/live_audit_report.html \
+  --out-pairs mlock/out/paired_receipts_summary.json
+
+# 5. Stream tool calls through MlockProxy in shadow or enforce mode
+cat tool_stream.jsonl | mlock proxy --mode shadow --stdin
 ```
 
 ## Module Layout
@@ -35,9 +52,22 @@ python3 mlock/benchmark.py
 | `mlock/sigthrash.py` | Hardened `SIGTHRASH v2` 4-stage external normalizer, 64-bit SimHash, `SeenW` Merkle ring, Brent detector |
 | `mlock/adapter.py` | `MlockProxy` (`shadow` / `enforce`) for Anthropic, OpenAI, and MCP JSON-RPC 2.0 |
 | `mlock/paired_ledger.py` | Append-only `(Receipt_0, Receipt_1)` JSONL ledger with external oracle resolution and Brier residuals |
-| `mlock/verify.py` | Standalone zero-dep offline verifier CLI and `verify_bundle()` |
+| `mlock/audit.py` | Read-only shadow trace auditor (Claude Code, OpenAI/Anthropic/MCP JSON-RPC, Antigravity transcripts) with 4 empirical detectors and single-file Black Amethyst HTML report |
+| `mlock/cli.py` | Unified `mlock` CLI (`demo`, `verify`, `benchmark`, `audit`, `proxy`) |
+| `mlock/__main__.py` | `python3 -m mlock` entrypoint |
+| `mlock/verify.py` | Standalone zero-dep offline verifier CLI for bundles, `mlock.audit_report.v0.1`, and `metaventions.paired_receipts_summary.v0.1` |
 | `mlock/benchmark.py` | Preregistered Round 2 4-arm 290-task harness with Wilson 95% CIs and Fisher exact tests |
 | `mlock/demo_90s.py` | Reproducible 3-phase anchor demo comparing Arm A vs Arm D |
+
+## Live Metaventions Trace Audit (Redacted, Read-Only)
+
+Signed artifacts: [`mlock/out/live_audit_report.json`](out/live_audit_report.json) (`content_sha256: 383c1739800667dca10a2cca92c4e2275faad11642dbd6313f99611c43541624`), [`mlock/out/live_audit_report.html`](out/live_audit_report.html), and [`mlock/out/paired_receipts_summary.json`](out/paired_receipts_summary.json) (`content_sha256: 3ae2ba35d2a283a5c4828ad9cdc20fd8c910657cc0e320eb40d1be6c40b762f2`).
+
+- **Privacy & Scope:** `208,445` raw events scanned; `26,363` dropped by deny policy and secret-prefix filter (`1` secret line caught); `146,771` outside allow-listed personal repos dropped; `35,311` personal Metaventions events kept across `1,004` sessions (`frontier-alpha`, `burstiness`, `researchgravity`, `friendlyface`, `metaventions`, `meta-vengine`). Zero raw host paths, emails, session IDs, or deny terms emitted.
+- **`SIGTHRASH v2` Shadow Replay:** `3,031` total alerts (`2,796` structural loop alerts: `1,071` `EXACT_BRENT`, `1,725` `NON_NOVEL_REVISIT`; plus `235` `STALL_BUDGET`). `WARN_1: 1,491`, `HALT_3: 1,540`, `466/1,004` sessions affected (`46.41%`), worst revisit streak `21`, `1,540` recoverable calls (`4.36%`), `528,920` conservative est. recoverable tokens (`token_source: estimated_deterministic`).
+- **`KEEL`-Style Offload Analyzer:** `9,816` unique candidate calls (`27.80%`; `3,067,680` est. tokens): `1,228` consecutive identical `Read`/`Grep`/`Glob`, `870` non-consecutive unchanged session re-reads, and `7,718` shell burst calls (`3+` consecutive `Bash` without intervening edit).
+- **Long-Session `MLOCK` Exposure:** `144` sessions `>= 40` calls, `68` `>= 80`, `45` `>= 150` (median `9.0`, p90 `59.7`, p95 `133.5`, max `1,687`); `2,098` total unedited re-reads across `463` files; `151` post-gap (`>= 10` calls) unedited re-reads across `48` sessions (worst gap `76`).
+- **External-Oracle Paired Receipts (`is_circular_self_label: false`):** `8,148` `Edit`/`Write` events (`1,163` failed edits excluded); `N = 1,180` successful `Edit`/`Write` -> next `Bash` external outcome pairs (`1,134` pass, `46` fail), base rate `q = 0.038983`, Wilson 95% CI `[0.029352, 0.051606]`, Merkle root `b92584325cd818e51c811a3bdeea7ceee11a3f2b0fa539f9e1728490174369c8`, plus `10` Ed25519-signed sample pairs. Update 3 sample gates met (`1,180 >= 500` pilot and `>= 1,000` public); strict base-rate band `[0.05, 0.95]` reports `false` (`q = 0.0390`).
 
 ## Four Core JSON Schemas
 

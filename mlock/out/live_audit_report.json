@@ -1,0 +1,356 @@
+{
+  "audit_id": "audit-df693c3db1ad",
+  "content_sha256": "383c1739800667dca10a2cca92c4e2275faad11642dbd6313f99611c43541624",
+  "crypto_envelope": {
+    "alg": "Ed25519",
+    "attestation_level": "self_signed",
+    "key_id": "mlock-audit-ed25519",
+    "payload_sha256": "3f1fc43245a6ea9ac22697bc120998430c6626a678b2f3991723812f3564aa16",
+    "pqc_pub_key_ref": null,
+    "pqc_reserved_alg": "ML-DSA-65",
+    "pqc_sig": null,
+    "public_key_b64": "o/QZkuXJ3myRUG6WwShchX09CpXJqGxWcLofO1bW6Jc=",
+    "signature_b64": "xN4fOhkJ7XKSI1WrWrFbqrPu+J4rxY1M75Ol2e5FAgpDoj/gMftaeeGMWau/mSi7/Evr/DBjQJi26CvUbKf/Bw=="
+  },
+  "detectors": {
+    "keel_offload": {
+      "consecutive_bash_burst_calls": 7718,
+      "consecutive_identical_read_glob_grep": 1228,
+      "estimated_offload_tokens": 3067680,
+      "explicit_mechanical_cmd_cycles": 0,
+      "measured_offload_tokens": 0,
+      "offload_share_pct": 27.8,
+      "offload_tokens_is_estimate": true,
+      "repeated_unchanged_read_in_session": 870,
+      "top_offload_classes": [
+        {
+          "class": "SHELL_BURST_3PLUS",
+          "count": 7718
+        },
+        {
+          "class": "consec_READ",
+          "count": 836
+        },
+        {
+          "class": "reread_READ",
+          "count": 580
+        },
+        {
+          "class": "consec_GREP",
+          "count": 242
+        },
+        {
+          "class": "reread_GREP",
+          "count": 193
+        },
+        {
+          "class": "consec_GLOB",
+          "count": 150
+        },
+        {
+          "class": "reread_GLOB",
+          "count": 97
+        }
+      ],
+      "total_candidate_signals": 9816,
+      "unique_candidate_calls": 9816
+    },
+    "mlock_compaction_drift": {
+      "compaction_gap_threshold_calls": 10,
+      "distinct_reread_files": 463,
+      "post_gap_unedited_rereads": 151,
+      "session_call_distribution": {
+        "max": 1687,
+        "median": 9.0,
+        "min": 1,
+        "p90": 59.7,
+        "p95": 133.5
+      },
+      "sessions_ge_150_calls": 45,
+      "sessions_ge_40_calls": 144,
+      "sessions_ge_80_calls": 68,
+      "sessions_total": 1004,
+      "sessions_with_post_gap_reread": 48,
+      "total_unedited_rereads": 2098,
+      "worst_reread_gap_calls": 76
+    },
+    "paired_receipts": {
+      "all_pairs_merkle_root": "b92584325cd818e51c811a3bdeea7ceee11a3f2b0fa539f9e1728490174369c8",
+      "base_rate_q": 0.038983,
+      "bernoulli_variance": 0.037463,
+      "by_repo": {
+        "burstiness": {
+          "fail": 13,
+          "paired": 506,
+          "pass": 493
+        },
+        "friendlyface": {
+          "fail": 3,
+          "paired": 59,
+          "pass": 56
+        },
+        "frontier-alpha": {
+          "fail": 25,
+          "paired": 305,
+          "pass": 280
+        },
+        "meta-vengine": {
+          "fail": 2,
+          "paired": 45,
+          "pass": 43
+        },
+        "metaventions": {
+          "fail": 1,
+          "paired": 160,
+          "pass": 159
+        },
+        "researchgravity": {
+          "fail": 2,
+          "paired": 105,
+          "pass": 103
+        }
+      },
+      "fail_count": 46,
+      "is_circular_self_label": false,
+      "mean_brier_uninformative_prior_0_5": 0.25,
+      "n_failed_edits_excluded": 1163,
+      "n_paired": 1180,
+      "n_total_edits_writes": 8148,
+      "n_unpaired": 5805,
+      "oracle_sources": {
+        "claude_tool_events_exec_outcome": 1180
+      },
+      "pairing_policy": "most_recent_successful_edit_to_next_exec",
+      "pass_count": 1134,
+      "schema": "metaventions.paired_receipt.v0.1",
+      "signed_sample_count": 10,
+      "update3_gates": {
+        "base_rate_band": [
+          0.05,
+          0.95
+        ],
+        "base_rate_in_band": false,
+        "external_non_circular_oracle": true,
+        "pilot_min_n": 500,
+        "pilot_min_positives": 10,
+        "pilot_n_met": true,
+        "pilot_n_progress_pct": 100.0,
+        "public_min_n": 1000,
+        "public_min_positives": 30,
+        "public_n_met": true,
+        "public_n_progress_pct": 100.0,
+        "ready_for_internal_pilot": false,
+        "ready_for_public_claim": false
+      },
+      "wilson_95_ci": {
+        "k": 46,
+        "lower": 0.029352,
+        "n": 1180,
+        "rate": 0.038983,
+        "upper": 0.051606
+      }
+    },
+    "sigthrash_v2": {
+      "alerts_total": 3031,
+      "detector_breakdown": {
+        "EXACT_BRENT": 1071,
+        "NON_NOVEL_REVISIT": 1725,
+        "STALL_BUDGET": 235
+      },
+      "escalation_counts": {
+        "COOLDOWN_2_DERIVED": 1491,
+        "HALT_3": 1540,
+        "PIN_PROMOTE_2": 0,
+        "QUARANTINE_3": 0,
+        "WARN_1": 1491
+      },
+      "estimated_recoverable_tokens": 528920,
+      "estimated_tokens_total": 11653910,
+      "measured_recoverable_tokens": 0,
+      "measured_tokens_total": 0,
+      "recoverable_calls_pct": 4.36,
+      "recoverable_tokens_is_estimate": true,
+      "recoverable_tool_calls": 1540,
+      "sessions_affected": 466,
+      "sessions_affected_pct": 46.41,
+      "sessions_with_halt_3": 255,
+      "stall_budget_alerts": 235,
+      "structural_loop_alerts": 2796,
+      "token_estimation_basis": {
+        "BASH": 300,
+        "DEFAULT": 250,
+        "EDIT": 320,
+        "GLOB": 180,
+        "GREP": 260,
+        "READ": 420,
+        "WRITE": 380
+      },
+      "token_source": "estimated_deterministic",
+      "top_thrashing_tool_classes": [
+        {
+          "count": 694,
+          "tool_class": "READ"
+        },
+        {
+          "count": 260,
+          "tool_class": "EDIT"
+        },
+        {
+          "count": 192,
+          "tool_class": "GREP"
+        },
+        {
+          "count": 174,
+          "tool_class": "BASH"
+        },
+        {
+          "count": 147,
+          "tool_class": "GLOB"
+        },
+        {
+          "count": 57,
+          "tool_class": "WRITE"
+        },
+        {
+          "count": 6,
+          "tool_class": "SENDMESSAGE"
+        },
+        {
+          "count": 4,
+          "tool_class": "MCP__NOTEBOOKLM__SOURCE_ADD"
+        },
+        {
+          "count": 2,
+          "tool_class": "TOOLSEARCH"
+        },
+        {
+          "count": 2,
+          "tool_class": "TASKUPDATE"
+        }
+      ],
+      "worst_revisit_streak": 21
+    }
+  },
+  "generated_at_utc": "2026-12-20T01:23:43.441585Z",
+  "pqc_reserved_alg": "ML-DSA-65",
+  "privacy_posture": {
+    "allow_repos": [
+      "meta-vengine",
+      "darwin-immune",
+      "frontier-alpha",
+      "researchgravity",
+      "metaventions",
+      "burstiness",
+      "friendlyface",
+      "agenticos"
+    ],
+    "deny_keywords_count": 23,
+    "deny_policy_sha256": "e845d3420ec4e2e729ea920ff0c1aca1bb3d036434096893545801a386a2261a",
+    "raw_deny_terms_echoed": false,
+    "raw_host_paths_emitted": false,
+    "redacted": true,
+    "secret_lines_dropped": 1,
+    "secret_prefix_filter": true
+  },
+  "public_key_b64": "o/QZkuXJ3myRUG6WwShchX09CpXJqGxWcLofO1bW6Jc=",
+  "schema": "mlock.audit_report.v0.1",
+  "scope_and_non_leakage": {
+    "external_outcome_confirmed": true,
+    "pairing_disclosure": "Edit/Write -> next Exec pairs use external execution outcomes (success/exit_code/error_marker) with is_circular_self_label=false. When raw Bash command text is unavailable, outcome reflects the subsequent shell execution in the same session rather than an isolated pytest-only run.",
+    "proves_byte_commitment_only": true,
+    "proves_factual_truth": false,
+    "proves_no_data_exfiltration": false,
+    "raw_paths_excluded": true,
+    "raw_secrets_excluded": true,
+    "token_accounting_disclosure": "token_source=estimated_deterministic. Measured tokens come strictly from trace fields (input_tokens, output_tokens, cache_read_tokens). When absent, deterministic per-class call-to-token estimates are reported separately and flagged with *_is_estimate=true."
+  },
+  "trace_summary": {
+    "date_range_utc": {
+      "first": "2026-01-09T13:27:46Z",
+      "last": "2026-09-06T21:41:37Z"
+    },
+    "denied_dropped": 26363,
+    "events_kept": 35311,
+    "files_count": 1,
+    "input_formats": {
+      "claude_tool_events": 35311
+    },
+    "malformed_dropped": 0,
+    "no_event_lines": 0,
+    "not_allowed_dropped": 146771,
+    "repo_counts": {
+      "burstiness": 8902,
+      "friendlyface": 3903,
+      "frontier-alpha": 14211,
+      "meta-vengine": 482,
+      "metaventions": 3603,
+      "researchgravity": 4121,
+      "unscoped": 89
+    },
+    "sessions_audited": 1004,
+    "top_tools": [
+      {
+        "count": 12353,
+        "tool": "Bash"
+      },
+      {
+        "count": 9212,
+        "tool": "Read"
+      },
+      {
+        "count": 6548,
+        "tool": "Edit"
+      },
+      {
+        "count": 1600,
+        "tool": "Write"
+      },
+      {
+        "count": 1223,
+        "tool": "Grep"
+      },
+      {
+        "count": 516,
+        "tool": "Glob"
+      },
+      {
+        "count": 476,
+        "tool": "TaskUpdate"
+      },
+      {
+        "count": 271,
+        "tool": "ToolSearch"
+      },
+      {
+        "count": 259,
+        "tool": "TaskCreate"
+      },
+      {
+        "count": 166,
+        "tool": "mcp__claude-in-chrome__computer"
+      },
+      {
+        "count": 151,
+        "tool": "mcp__playwright__browser_navigate"
+      },
+      {
+        "count": 146,
+        "tool": "Agent"
+      },
+      {
+        "count": 143,
+        "tool": "SendMessage"
+      },
+      {
+        "count": 139,
+        "tool": "mcp__notebooklm__source_add"
+      },
+      {
+        "count": 138,
+        "tool": "mcp__playwright__browser_take_screenshot"
+      }
+    ],
+    "total_lines_scanned": 208445
+  },
+  "version": "0.2.0"
+}

@@ -1,7 +1,13 @@
-"""BoundaryCore mlock-lease v0.1.0 pure-stdlib reference package."""
+"""BoundaryCore mlock-lease v0.2.0 pure-stdlib reference package."""
 
 from __future__ import annotations
 
+from mlock.audit import (
+    AUDIT_REPORT_SCHEMA_VERSION,
+    PAIRED_RECEIPTS_SUMMARY_SCHEMA_VERSION,
+    render_audit_html,
+    run_audit,
+)
 from mlock.compactor import (
     CompactionInterceptor,
     CompactionResult,
@@ -65,13 +71,14 @@ from mlock.spec import (
     utc_now_iso,
     validate_json_schema,
 )
-from mlock.verify import verify_bundle
+from mlock.verify import verify_artifact, verify_audit_report, verify_bundle
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
     "__version__",
     "ATTESTATION_LEVELS",
+    "AUDIT_REPORT_SCHEMA_VERSION",
     "COMPACTION_CERT_JSON_SCHEMA",
     "COMPACTION_CERT_SCHEMA_VERSION",
     "DEFAULT_ATTESTATION_LEVEL",
@@ -85,6 +92,7 @@ __all__ = [
     "LEASE_TRANSITIONS",
     "PAIRED_RECEIPT_JSON_SCHEMA",
     "PAIRED_RECEIPT_SCHEMA_VERSION",
+    "PAIRED_RECEIPTS_SUMMARY_SCHEMA_VERSION",
     "PQC_RESERVED_ALG",
     "SIGTHRASH_ALERT_JSON_SCHEMA",
     "SIGTHRASH_ALERT_SCHEMA_VERSION",
@@ -122,11 +130,15 @@ __all__ = [
     "generate_nonce_boundary",
     "jaccard_similarity",
     "merkle_root",
+    "render_audit_html",
     "render_pinned_frame",
+    "run_audit",
     "sha256_bytes",
     "sha256_canonical",
     "utc_now_iso",
     "validate_json_schema",
+    "verify_artifact",
+    "verify_audit_report",
     "verify_bundle",
     "verify_crypto_envelope",
 ]

@@ -1,4 +1,4 @@
-"""Standalone zero-dependency offline verifier for mlock-lease v0.1 bundles."""
+"""Standalone zero-dependency offline verifier for mlock-lease bundles and audit reports."""
 
 from __future__ import annotations
 
@@ -23,6 +23,9 @@ from mlock.spec import (
     MissionRules,
     validate_json_schema,
 )
+
+AUDIT_REPORT_SCHEMA = "mlock.audit_report.v0.1"
+PAIRED_SUMMARY_SCHEMA = "metaventions.paired_receipts_summary.v0.1"
 
 
 def _resolve_pinned_key(
@@ -56,6 +59,7 @@ def verify_bundle(
         return {
             "valid": False,
             "schema_version": "mlock.verify_result.v0.1",
+            "artifact_type": "bundle",
             "lease_id": None,
             "checked": checked,
             "errors": ["bundle must be a JSON object"],
@@ -67,6 +71,7 @@ def verify_bundle(
         return {
             "valid": False,
             "schema_version": "mlock.verify_result.v0.1",
+            "artifact_type": "bundle",
             "lease_id": None,
             "checked": checked,
             "errors": errors,
@@ -264,54 +269,236 @@ def verify_bundle(
     return {
         "valid": len(errors) == 0,
         "schema_version": "mlock.verify_result.v0.1",
+        "artifact_type": "bundle",
         "lease_id": lease_id if isinstance(lease_id, str) else None,
         "checked": checked,
         "errors": errors,
     }
 
 
+def _verify_signed_sample_receipts(
+    sample_receipts: Any,
+    default_pub: str,
+    errors: list[str],
+) -> tuple[int, int]:
+    """Verify sample paired receipts inside a paired_receipts_summary artifact."""
+    if not isinstance(sample_receipts, list):
+        errors.append("sample_receipts: expected list")
+        return 0, 0
+    count = 0
+    links = 0
+    for idx, entry in enumerate(sample_receipts):
+        prefix = f"sample_receipts[{idx}]"
+        if not isinstance(entry, Mapping):
+            errors.append(f"{prefix}: expected object")
+            continue
+        count += 1
+        errors.extend(validate_json_schema(entry, PAIRED_RECEIPT_JSON_SCHEMA, root_name=prefix))
+        env_outer = entry.get("crypto_envelope")
+        if not isinstance(env_outer, Mapping):
+            errors.append(f"{prefix}.crypto_envelope: missing signature envelope")
+        elif default_pub and not verify_crypto_envelope(entry, env_outer, default_pub):
+            errors.append(f"{prefix}.crypto_envelope: Ed25519 signature mismatch")
+
+        r0 = entry.get("receipt0")
+        r1 = entry.get("receipt1")
+        if not isinstance(r0, Mapping):
+            errors.append(f"{prefix}.receipt0: missing or invalid object")
+            continue
+        r0_env = r0.get("crypto_envelope")
+        if not isinstance(r0_env, Mapping):
+            errors.append(f"{prefix}.receipt0.crypto_envelope: missing signature envelope")
+        elif default_pub and not verify_crypto_envelope(r0, r0_env, default_pub):
+            errors.append(f"{prefix}.receipt0.crypto_envelope: Ed25519 signature mismatch")
+
+        if isinstance(r1, Mapping):
+            links += 1
+            if r1.get("receipt0_id") != r0.get("receipt0_id"):
+                errors.append(f"{prefix}.receipt1.receipt0_id: mismatch with receipt0")
+            expected_parent_sha = sha256_canonical(r0)
+            if r1.get("parent_receipt0_sha256") != expected_parent_sha:
+                errors.append(f"{prefix}.receipt1.parent_receipt0_sha256: chain mismatch")
+            r1_env = r1.get("crypto_envelope")
+            if not isinstance(r1_env, Mapping):
+                errors.append(f"{prefix}.receipt1.crypto_envelope: missing signature envelope")
+            elif default_pub and not verify_crypto_envelope(r1, r1_env, default_pub):
+                errors.append(f"{prefix}.receipt1.crypto_envelope: Ed25519 signature mismatch")
+    return count, links
+
+
+def verify_audit_report(
+    report: Mapping[str, Any],
+    *,
+    pinned_pub_b64: str | None = None,
+) -> dict[str, Any]:
+    """Verify an Ed25519 + JCS + SHA-256 signed audit report or paired summary offline."""
+    errors: list[str] = []
+    if not isinstance(report, Mapping):
+        return {
+            "valid": False,
+            "schema_version": "mlock.verify_result.v0.1",
+            "artifact_type": "audit_report",
+            "audit_id": None,
+            "content_sha256": None,
+            "checked": {"content_sha256": False, "crypto_envelope": False},
+            "errors": ["audit report must be a JSON object"],
+        }
+
+    schema = report.get("schema")
+    if schema not in (AUDIT_REPORT_SCHEMA, PAIRED_SUMMARY_SCHEMA):
+        errors.append(
+            f"schema: expected {AUDIT_REPORT_SCHEMA!r} or {PAIRED_SUMMARY_SCHEMA!r}, got {schema!r}"
+        )
+
+    is_paired_summary = schema == PAIRED_SUMMARY_SCHEMA
+    artifact_type = "paired_receipts_summary" if is_paired_summary else "audit_report"
+    if not is_paired_summary:
+        for key in ("privacy_posture", "trace_summary", "detectors", "scope_and_non_leakage"):
+            if not isinstance(report.get(key), Mapping):
+                errors.append(f"{key}: missing or invalid object")
+    else:
+        for key in ("summary", "update3_gates", "scope_and_non_leakage"):
+            if not isinstance(report.get(key), Mapping):
+                errors.append(f"{key}: missing or invalid object")
+
+    claimed_sha = report.get("content_sha256")
+    sha_ok = False
+    if not isinstance(claimed_sha, str) or len(claimed_sha) != 64:
+        errors.append("content_sha256: missing or invalid 64-hex digest")
+    else:
+        body = {k: v for k, v in report.items() if k not in ("content_sha256", "crypto_envelope")}
+        computed_sha = sha256_canonical(body)
+        if computed_sha != claimed_sha:
+            errors.append(
+                f"content_sha256: mismatch (expected {claimed_sha}, computed {computed_sha})"
+            )
+        else:
+            sha_ok = True
+
+    env = report.get("crypto_envelope")
+    top_pub = report.get("public_key_b64")
+    env_pub = env.get("public_key_b64") if isinstance(env, Mapping) else None
+    if pinned_pub_b64 is not None:
+        default_pub = pinned_pub_b64
+    elif isinstance(top_pub, str) and top_pub:
+        default_pub = top_pub
+    elif isinstance(env_pub, str) and env_pub:
+        default_pub = env_pub
+    else:
+        default_pub = ""
+
+    sig_ok = False
+    if isinstance(top_pub, str) and isinstance(env_pub, str) and top_pub != env_pub:
+        errors.append("public_key_b64: does not match crypto_envelope.public_key_b64")
+    if not default_pub:
+        errors.append("crypto_envelope: missing Ed25519 public key")
+    elif not isinstance(env, Mapping):
+        errors.append("crypto_envelope: missing signature envelope")
+    else:
+        if not verify_crypto_envelope(report, env, default_pub):
+            errors.append("crypto_envelope: Ed25519 signature or payload hash mismatch")
+        else:
+            sig_ok = True
+
+    checked: dict[str, Any] = {
+        "content_sha256": sha_ok,
+        "crypto_envelope": sig_ok,
+    }
+    if is_paired_summary:
+        sample_n, sample_links = _verify_signed_sample_receipts(
+            report.get("sample_receipts", []),
+            default_pub,
+            errors,
+        )
+        checked["sample_receipts"] = sample_n
+        checked["receipt1_links"] = sample_links
+
+    return {
+        "valid": len(errors) == 0,
+        "schema_version": "mlock.verify_result.v0.1",
+        "artifact_type": artifact_type,
+        "audit_id": report.get("audit_id") if isinstance(report.get("audit_id"), str) else None,
+        "content_sha256": claimed_sha if isinstance(claimed_sha, str) else None,
+        "checked": checked,
+        "errors": errors,
+    }
+
+
+def verify_artifact(
+    payload: Mapping[str, Any],
+    *,
+    pinned_pub_b64: str | None = None,
+) -> dict[str, Any]:
+    """Dispatch offline verification for bundles, audit reports, and paired summaries."""
+    if isinstance(payload, Mapping) and payload.get("schema") in (
+        AUDIT_REPORT_SCHEMA,
+        PAIRED_SUMMARY_SCHEMA,
+    ):
+        return verify_audit_report(payload, pinned_pub_b64=pinned_pub_b64)
+    return verify_bundle(payload, pinned_pub_b64=pinned_pub_b64)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Offline zero-dependency verifier for mlock-lease v0.1 bundles."
+        description=(
+            "Offline zero-dependency verifier for mlock-lease bundles and signed audit reports."
+        )
     )
-    parser.add_argument("bundle", type=Path, help="Path to JSON bundle file")
+    parser.add_argument("bundle", type=Path, help="Path to JSON bundle or audit report file")
     parser.add_argument(
         "--pubkey",
         default=None,
-        help="Optional pinned base64 Ed25519 public key overriding bundle metadata",
+        help="Optional pinned base64 Ed25519 public key overriding artifact metadata",
     )
     parser.add_argument(
         "--json",
         action="store_true",
         help="Emit machine-readable JSON verification output",
     )
+    parser.add_argument(
+        "--quiet",
+        action="store_true",
+        help="Suppress output on successful verification",
+    )
     args = parser.parse_args(argv)
 
     try:
-        raw_bundle = json.loads(args.bundle.read_text(encoding="utf-8"))
+        raw_payload = json.loads(args.bundle.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         result = {
             "valid": False,
             "schema_version": "mlock.verify_result.v0.1",
-            "lease_id": None,
+            "artifact_type": "unknown",
             "checked": {},
-            "errors": [f"failed to load bundle: {exc}"],
+            "errors": [f"failed to load artifact: {exc}"],
         }
-        print(json.dumps(result, indent=2) if args.json else f"FAIL: {result['errors'][0]}")
+        if args.json:
+            print(json.dumps(result, indent=2))
+        else:
+            print(f"FAIL: {result['errors'][0]}")
         return 1
 
-    result = verify_bundle(raw_bundle, pinned_pub_b64=args.pubkey)
+    result = verify_artifact(raw_payload, pinned_pub_b64=args.pubkey)
     if args.json:
-        print(json.dumps(result, indent=2, sort_keys=True))
+        if not (args.quiet and result["valid"]):
+            print(json.dumps(result, indent=2, sort_keys=True))
     elif result["valid"]:
-        c = result["checked"]
-        print(
-            f"VERIFIED lease={result['lease_id']} "
-            f"certs={c['compaction_certs']} alerts={c['alerts']} "
-            f"receipts={c['paired_receipts']} links={c['receipt1_links']}"
-        )
+        if not args.quiet:
+            atype = result.get("artifact_type", "bundle")
+            if atype in ("audit_report", "paired_receipts_summary"):
+                print(
+                    f"VERIFIED {atype} audit_id={result.get('audit_id')} "
+                    f"sha256={result.get('content_sha256')}"
+                )
+            else:
+                c = result["checked"]
+                print(
+                    f"VERIFIED lease={result['lease_id']} "
+                    f"certs={c['compaction_certs']} alerts={c['alerts']} "
+                    f"receipts={c['paired_receipts']} links={c['receipt1_links']}"
+                )
     else:
-        print(f"FAIL lease={result['lease_id']} errors={len(result['errors'])}")
+        print(f"FAIL artifact={result.get('artifact_type')} errors={len(result['errors'])}")
         for err in result["errors"]:
             print(f"  - {err}")
     return 0 if result["valid"] else 1
