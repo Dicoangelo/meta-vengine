@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mlock-lease"
-version = "0.3.0"
-description = "Pure-stdlib universal HTTP/SSE/MCP proxy, lossless virtual-memory compaction vault, 7-format shadow trace auditor, SIGTHRASH v2 loop halting, and standalone JS/WebCrypto verifier."
+version = "0.3.1"
+description = "Pure-stdlib pre-trust AI Hulud repo firewall, universal HTTP/SSE/MCP proxy, lossless virtual-memory compaction vault, 7-format shadow trace auditor, SIGTHRASH v2 loop halting, and standalone JS/WebCrypto verifier."
 readme = "mlock/README.md"
 requires-python = ">=3.10"
 license = { file = "LICENSE" }

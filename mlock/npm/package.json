@@ -1,6 +1,6 @@
 {
   "name": "@metaventions/mlock-verify",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Standalone zero-dependency Ed25519, RFC 8785 JCS, and Merkle verifier for BoundaryCore mlock-lease artifacts (Node CLI and browser WebCrypto ESM).",
   "type": "module",
   "license": "MIT",

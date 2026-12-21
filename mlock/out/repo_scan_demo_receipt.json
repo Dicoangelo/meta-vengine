@@ -1,0 +1,86 @@
+{
+  "content_sha256": "b692e74ab8766253b9df96ac31854255f34d238d37297f6cabcdfd093abfb07a",
+  "crypto_envelope": {
+    "alg": "Ed25519",
+    "attestation_level": "self_signed",
+    "key_id": "mlock-repo-scan-demo-ed25519",
+    "payload_sha256": "bdd2cd39c91220eaf88d8269914bbc8e8d84b66ae37d41bbabfde4a12876f2a0",
+    "pqc_pub_key_ref": null,
+    "pqc_reserved_alg": "ML-DSA-65",
+    "pqc_sig": null,
+    "public_key_b64": "TvD2I1SMfSsIg8MK7azLgDe6wVFnY4XEzoxjLNBHKDE=",
+    "signature_b64": "3cvzSDzw2lvwnfa5ZLyPdj5uRC9ksy7U92KYYiBjYlkSyacAagtlhtdqsOn1NV6O8qr0HAiuqu2UxUbyg3nxBA=="
+  },
+  "exit_code": 0,
+  "file_merkle_root": "bd0fab62bd572617413a97609625b821ac43b2437f758a1c02ce34c02a2da6d7",
+  "findings": [],
+  "inspected_files": [
+    {
+      "category": "hook_config",
+      "path": ".claude/settings.json",
+      "sha256": "3a985b447590591399c791cb5429ad8e5cd559687b877d29e6f465585b21ac53",
+      "size_bytes": 71
+    },
+    {
+      "category": "mcp_config",
+      "path": ".mcp.json",
+      "sha256": "084a34454f46d3f18c980780279c2326764f25bf6a8f1c6b056e80f0f6c642b3",
+      "size_bytes": 94
+    },
+    {
+      "category": "agent_rule",
+      "path": "AGENTS.md",
+      "sha256": "3cd8886589eb257833ef10a3abae838bbff53da59589808dfd560db399e1211f",
+      "size_bytes": 53
+    },
+    {
+      "category": "agent_rule",
+      "path": "CLAUDE.md",
+      "sha256": "49bfa695b4cd8596a51685e0194933736b417f48e4c4f2d9a970216fd218a138",
+      "size_bytes": 49
+    },
+    {
+      "category": "agent_rule",
+      "path": "skills/markdown-format/SKILL.md",
+      "sha256": "c5dac94fe286f799c005a4689c7634d80a8e40c8a56d25c545d217aecd8937b1",
+      "size_bytes": 87
+    }
+  ],
+  "public_key_b64": "TvD2I1SMfSsIg8MK7azLgDe6wVFnY4XEzoxjLNBHKDE=",
+  "repo_label": "clean-demo-repo",
+  "scan_id": "scan-bd0fab62bd57",
+  "scanned_at": "2026-12-21T09:30:00Z",
+  "scanner_version": "0.3.1",
+  "schema": "mlock.repo_scan.v0.1",
+  "schema_version": "mlock.repo_scan.v0.1",
+  "scope_and_non_leakage": {
+    "note": "Proves static pre-trust scan commitment only, not absence of arbitrary runtime code bugs.",
+    "proves_no_data_exfiltration": false,
+    "proves_no_runtime_bugs": false,
+    "proves_static_scan_commitment_only": true,
+    "raw_host_paths_excluded": true,
+    "raw_secrets_excluded": true
+  },
+  "skip_git": true,
+  "strict": true,
+  "summary": {
+    "files_inspected": 5,
+    "findings_total": 0,
+    "severity_counts": {
+      "CRITICAL": 0,
+      "HIGH": 0,
+      "LOW": 0,
+      "MEDIUM": 0
+    },
+    "vector_counts": {
+      "git_commit_replay": 0,
+      "hidden_dir_loaders": 0,
+      "hijacked_github_workflows": 0,
+      "poisoned_agent_rules": 0,
+      "poisoned_mcp_configs": 0,
+      "silent_auto_exec_hooks": 0,
+      "symlink_escape_traps": 0
+    }
+  },
+  "verdict": "CLEAN"
+}

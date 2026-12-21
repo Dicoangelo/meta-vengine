@@ -17,6 +17,7 @@ const COMPACTION_CERT_SCHEMA = "mlock.compaction_cert.v0.1";
 const PAIRED_RECEIPT_SCHEMA = "metaventions.paired_receipt.v0.1";
 const VAULT_PROOF_SCHEMA = "mlock.vault_proof.v0.1";
 const REFUSAL_SCHEMA = "mlock.refusal.v0.1";
+const REPO_SCAN_SCHEMA = "mlock.repo_scan.v0.1";
 
 // ASN.1 DER SubjectPublicKeyInfo prefix for raw 32-byte RFC 8032 Ed25519 public key.
 const ED25519_SPKI_PREFIX = new Uint8Array([
@@ -866,13 +867,182 @@ async function _verifyVaultProof(proofObj, pinnedPubB64) {
   };
 }
 
+async function _computeMerkleRoot(hexDigests) {
+  if (!Array.isArray(hexDigests) || hexDigests.length === 0) {
+    return sha256Hex(new Uint8Array(0));
+  }
+  let level = [];
+  for (let i = 0; i < hexDigests.length; i += 1) {
+    const raw = _hexToBytes(typeof hexDigests[i] === "string" ? hexDigests[i] : "");
+    if (raw === null) {
+      return null;
+    }
+    level.push(await _sha256Bytes(_concatBytes(new Uint8Array([0x00]), raw)));
+  }
+  while (level.length > 1) {
+    if (level.length % 2 === 1) {
+      level.push(level[level.length - 1]);
+    }
+    const next = [];
+    for (let i = 0; i < level.length; i += 2) {
+      next.push(await _sha256Bytes(_concatBytes(new Uint8Array([0x01]), level[i], level[i + 1])));
+    }
+    level = next;
+  }
+  return _bytesToHex(level[0]);
+}
+
+async function _verifyRepoScan(receipt, pinnedPubB64) {
+  const errors = [];
+  const checked = {
+    file_merkle_root: false,
+    content_sha256: false,
+    verdict_consistent: false,
+    crypto_envelope: false,
+    files_inspected: 0,
+    findings_total: 0,
+  };
+
+  for (const key of ["summary", "scope_and_non_leakage"]) {
+    if (!_isPlainObject(receipt[key])) {
+      errors.push(`${key}: missing or invalid object`);
+    }
+  }
+
+  const inspected = receipt.inspected_files;
+  const fileHashes = [];
+  if (!Array.isArray(inspected)) {
+    errors.push("inspected_files: expected array");
+  } else {
+    checked.files_inspected = inspected.length;
+    for (let i = 0; i < inspected.length; i += 1) {
+      const item = inspected[i];
+      if (!_isPlainObject(item)) {
+        errors.push(`inspected_files[${i}]: expected object`);
+        continue;
+      }
+      if (typeof item.sha256 !== "string" || !HEX64_RE.test(item.sha256)) {
+        errors.push(`inspected_files[${i}].sha256: invalid 64-hex digest`);
+      } else {
+        fileHashes.push(item.sha256);
+      }
+    }
+  }
+
+  const claimedRoot = receipt.file_merkle_root;
+  if (typeof claimedRoot !== "string" || !HEX64_RE.test(claimedRoot)) {
+    errors.push("file_merkle_root: missing or invalid 64-hex digest");
+  } else if (Array.isArray(inspected) && fileHashes.length === inspected.length) {
+    const computedRoot = await _computeMerkleRoot(fileHashes);
+    if (computedRoot !== claimedRoot) {
+      errors.push(`file_merkle_root: mismatch (expected ${claimedRoot}, computed ${computedRoot})`);
+    } else {
+      checked.file_merkle_root = true;
+    }
+  }
+
+  const findings = receipt.findings;
+  if (!Array.isArray(findings)) {
+    errors.push("findings: expected array");
+  } else {
+    checked.findings_total = findings.length;
+    if (_isPlainObject(receipt.summary)) {
+      if (receipt.summary.files_inspected !== checked.files_inspected) {
+        errors.push("summary.files_inspected: does not match inspected_files length");
+      }
+      if (receipt.summary.findings_total !== checked.findings_total) {
+        errors.push("summary.findings_total: does not match findings length");
+      }
+    }
+    const hasHighOrCrit = findings.some(
+      (f) => _isPlainObject(f) && (f.severity === "CRITICAL" || f.severity === "HIGH"),
+    );
+    const verdict = receipt.verdict;
+    const exitCode = receipt.exit_code;
+    if (hasHighOrCrit) {
+      if (verdict === "BLOCK" && exitCode === 3) {
+        checked.verdict_consistent = true;
+      } else {
+        errors.push("verdict/exit_code: HIGH or CRITICAL finding requires BLOCK and exit_code=3");
+      }
+    } else if (findings.length === 0) {
+      if (verdict === "CLEAN" && exitCode === 0) {
+        checked.verdict_consistent = true;
+      } else {
+        errors.push("verdict/exit_code: zero findings require CLEAN and exit_code=0");
+      }
+    } else if (verdict === "REVIEW" && (exitCode === 0 || exitCode === 2)) {
+      checked.verdict_consistent = true;
+    } else {
+      errors.push("verdict/exit_code: MEDIUM/LOW findings require REVIEW and exit_code in (0, 2)");
+    }
+  }
+
+  const claimedSha = receipt.content_sha256;
+  if (typeof claimedSha !== "string" || !HEX64_RE.test(claimedSha)) {
+    errors.push("content_sha256: missing or invalid 64-hex digest");
+  } else {
+    const body = {};
+    for (const key of Object.keys(receipt)) {
+      if (key !== "content_sha256" && key !== "crypto_envelope" && key !== "public_key_b64") {
+        body[key] = receipt[key];
+      }
+    }
+    const computedSha = await sha256Hex(canonicalJcs(body));
+    if (computedSha !== claimedSha) {
+      errors.push(`content_sha256: mismatch (expected ${claimedSha}, computed ${computedSha})`);
+    } else {
+      checked.content_sha256 = true;
+    }
+  }
+
+  const env = receipt.crypto_envelope;
+  const topPub = typeof receipt.public_key_b64 === "string" ? receipt.public_key_b64 : "";
+  if (env !== undefined && env !== null) {
+    if (!_isPlainObject(env)) {
+      errors.push("crypto_envelope: expected object or null");
+    } else {
+      const envPub = typeof env.public_key_b64 === "string" ? env.public_key_b64 : "";
+      const defaultPub =
+        (typeof pinnedPubB64 === "string" && pinnedPubB64) ||
+        topPub ||
+        envPub ||
+        "";
+      if (topPub && envPub && topPub !== envPub) {
+        errors.push("public_key_b64: does not match crypto_envelope.public_key_b64");
+      }
+      if (!defaultPub) {
+        errors.push("crypto_envelope: missing Ed25519 public key");
+      } else if (!(await verifyCryptoEnvelope(receipt, env, defaultPub))) {
+        errors.push("crypto_envelope: Ed25519 signature or payload hash mismatch");
+      } else {
+        checked.crypto_envelope = true;
+      }
+    }
+  } else if (typeof pinnedPubB64 === "string" && pinnedPubB64.length > 0) {
+    errors.push("crypto_envelope: missing signature envelope for pinned pubkey");
+  }
+
+  return {
+    valid: errors.length === 0,
+    schema_version: "mlock.verify_result.v0.1",
+    artifact_type: "repo_scan",
+    scan_id: typeof receipt.scan_id === "string" ? receipt.scan_id : null,
+    verdict: typeof receipt.verdict === "string" ? receipt.verdict : null,
+    content_sha256: typeof claimedSha === "string" ? claimedSha : null,
+    file_merkle_root: typeof claimedRoot === "string" ? claimedRoot : null,
+    checked,
+    errors,
+  };
+}
+
 /**
  * Verify any supported mlock-lease JSON artifact offline.
  *
  * Supports: demo_bundle.json, mlock.audit_report.v0.1,
  * metaventions.paired_receipts_summary.v0.1, mlock.lease.v0.1,
  * mlock.compaction_cert.v0.1, metaventions.paired_receipt.v0.1,
- * mlock.vault_proof.v0.1, and mlock.refusal.v0.1.
+ * mlock.vault_proof.v0.1, mlock.repo_scan.v0.1, and mlock.refusal.v0.1.
  */
 export async function verifyMlockArtifact(artifact, options = {}) {
   const pinnedPubB64 = options.pinnedPubB64 ?? null;
@@ -893,6 +1063,9 @@ export async function verifyMlockArtifact(artifact, options = {}) {
   }
   if (schema === VAULT_PROOF_SCHEMA) {
     return _verifyVaultProof(artifact, pinnedPubB64);
+  }
+  if (schema === REPO_SCAN_SCHEMA) {
+    return _verifyRepoScan(artifact, pinnedPubB64);
   }
   if (schema === LEASE_SCHEMA) {
     const errors = [];
@@ -1040,6 +1213,10 @@ async function _runCli() {
       } else if (atype === "vault_proof") {
         console.log(
           `VERIFIED vault_proof merkle_root=${result.merkle_root} proofs=${result.checked.merkle_proofs}`,
+        );
+      } else if (atype === "repo_scan") {
+        console.log(
+          `VERIFIED repo_scan scan_id=${result.scan_id} verdict=${result.verdict} files=${result.checked.files_inspected} findings=${result.checked.findings_total} signed=${result.checked.crypto_envelope}`,
         );
       } else {
         console.log(`VERIFIED ${atype}`);

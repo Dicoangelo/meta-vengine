@@ -1,4 +1,4 @@
-"""BoundaryCore mlock-lease v0.3.0 pure-stdlib reference package."""
+"""BoundaryCore mlock-lease v0.3.1 pure-stdlib reference package."""
 
 from __future__ import annotations
 
@@ -34,6 +34,11 @@ from mlock.crypto import (
     sha256_bytes,
     sha256_canonical,
     verify_crypto_envelope,
+)
+from mlock.repo_scanner import (
+    REPO_SCAN_SCHEMA_VERSION,
+    format_scan_text,
+    scan_repo,
 )
 from mlock.server import (
     REFUSAL_SCHEMA_VERSION,
@@ -107,9 +112,16 @@ from mlock.vault import (
     build_merkle_proof,
     verify_merkle_proof,
 )
-from mlock.verify import verify_artifact, verify_audit_report, verify_bundle, verify_refusal, verify_vault_proof
+from mlock.verify import (
+    verify_artifact,
+    verify_audit_report,
+    verify_bundle,
+    verify_refusal,
+    verify_repo_scan,
+    verify_vault_proof,
+)
 
-__version__ = "0.3.0"
+__version__ = "0.3.1"
 
 __all__ = [
     "__version__",
@@ -134,6 +146,7 @@ __all__ = [
     "PAIRED_RECEIPTS_SUMMARY_SCHEMA_VERSION",
     "PQC_RESERVED_ALG",
     "REFUSAL_SCHEMA_VERSION",
+    "REPO_SCAN_SCHEMA_VERSION",
     "RISK_SINKS",
     "SERVER_VERSION",
     "SIGTHRASH_ALERT_JSON_SCHEMA",
@@ -187,6 +200,7 @@ __all__ = [
     "escape_boundary_nonce",
     "estimate_tokens",
     "format_inode_ref",
+    "format_scan_text",
     "generate_ed25519_keypair",
     "generate_nonce_boundary",
     "jaccard_similarity",
@@ -198,6 +212,7 @@ __all__ = [
     "render_audit_html",
     "render_pinned_frame",
     "run_audit",
+    "scan_repo",
     "sha256_bytes",
     "sha256_canonical",
     "utc_now_iso",
@@ -208,5 +223,6 @@ __all__ = [
     "verify_crypto_envelope",
     "verify_merkle_proof",
     "verify_refusal",
+    "verify_repo_scan",
     "verify_vault_proof",
 ]
