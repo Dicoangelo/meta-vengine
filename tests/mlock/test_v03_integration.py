@@ -40,12 +40,13 @@ def _free_port() -> int:
 
 
 def test_v03_exports_and_packaging() -> None:
-    assert __version__ == "0.3.0"
+    assert __version__ == "0.3.1"
     assert mlock.VAULT_PROOF_SCHEMA_VERSION == "mlock.vault_proof.v0.1"
+    assert mlock.REPO_SCAN_SCHEMA_VERSION == "mlock.repo_scan.v0.1"
     assert mlock.REFUSAL_SCHEMA_VERSION == "mlock.refusal.v0.1"
     assert len(mlock.UNIVERSAL_SCHEMES) == 8
     pyproject = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
-    assert 'version = "0.3.0"' in pyproject
+    assert 'version = "0.3.1"' in pyproject
     assert "dependencies = []" in pyproject
     assert "[tool.setuptools.package-data]" in pyproject
     assert 'mlock = ["verify.mjs"]' in pyproject

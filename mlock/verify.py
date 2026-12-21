@@ -13,7 +13,7 @@ from typing import Any
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from mlock.crypto import sha256_bytes, sha256_canonical, verify_crypto_envelope
+from mlock.crypto import merkle_root, sha256_bytes, sha256_canonical, verify_crypto_envelope
 from mlock.spec import (
     COMPACTION_CERT_JSON_SCHEMA,
     LEASE_JSON_SCHEMA,
@@ -34,6 +34,7 @@ from mlock.vault import (
 AUDIT_REPORT_SCHEMA = "mlock.audit_report.v0.1"
 PAIRED_SUMMARY_SCHEMA = "metaventions.paired_receipts_summary.v0.1"
 REFUSAL_SCHEMA = "mlock.refusal.v0.1"
+REPO_SCAN_SCHEMA = "mlock.repo_scan.v0.1"
 _HEX64_RE = re.compile(r"^[0-9a-f]{64}$")
 
 
@@ -636,12 +637,165 @@ def verify_refusal(
     }
 
 
+def verify_repo_scan(
+    receipt: Mapping[str, Any],
+    *,
+    pinned_pub_b64: str | None = None,
+) -> dict[str, Any]:
+    """Verify an mlock.repo_scan.v0.1 receipt offline (Merkle root, JCS SHA-256, optional Ed25519)."""
+    errors: list[str] = []
+    checked: dict[str, Any] = {
+        "file_merkle_root": False,
+        "content_sha256": False,
+        "verdict_consistent": False,
+        "crypto_envelope": False,
+        "files_inspected": 0,
+        "findings_total": 0,
+    }
+    if not isinstance(receipt, Mapping):
+        return {
+            "valid": False,
+            "schema_version": "mlock.verify_result.v0.1",
+            "artifact_type": "repo_scan",
+            "scan_id": None,
+            "verdict": None,
+            "content_sha256": None,
+            "file_merkle_root": None,
+            "checked": checked,
+            "errors": ["repo_scan receipt must be a JSON object"],
+        }
+
+    schema = receipt.get("schema") or receipt.get("schema_version")
+    if schema != REPO_SCAN_SCHEMA:
+        errors.append(f"schema: expected {REPO_SCAN_SCHEMA!r}, got {schema!r}")
+
+    for key in ("summary", "scope_and_non_leakage"):
+        if not isinstance(receipt.get(key), Mapping):
+            errors.append(f"{key}: missing or invalid object")
+
+    inspected = receipt.get("inspected_files")
+    file_hashes: list[str] = []
+    if not isinstance(inspected, list):
+        errors.append("inspected_files: expected list")
+    else:
+        checked["files_inspected"] = len(inspected)
+        for idx, item in enumerate(inspected):
+            if not isinstance(item, Mapping):
+                errors.append(f"inspected_files[{idx}]: expected object")
+                continue
+            digest = item.get("sha256")
+            if not isinstance(digest, str) or not _HEX64_RE.fullmatch(digest):
+                errors.append(f"inspected_files[{idx}].sha256: invalid 64-hex digest")
+            else:
+                file_hashes.append(digest)
+
+    claimed_root = receipt.get("file_merkle_root")
+    if not isinstance(claimed_root, str) or not _HEX64_RE.fullmatch(claimed_root):
+        errors.append("file_merkle_root: missing or invalid 64-hex digest")
+    elif isinstance(inspected, list) and len(file_hashes) == len(inspected):
+        computed_root = merkle_root(file_hashes)
+        if computed_root != claimed_root:
+            errors.append(
+                f"file_merkle_root: mismatch (expected {claimed_root}, computed {computed_root})"
+            )
+        else:
+            checked["file_merkle_root"] = True
+
+    findings = receipt.get("findings")
+    if not isinstance(findings, list):
+        errors.append("findings: expected list")
+    else:
+        checked["findings_total"] = len(findings)
+        summary = receipt.get("summary")
+        if isinstance(summary, Mapping):
+            if summary.get("files_inspected") != checked["files_inspected"]:
+                errors.append("summary.files_inspected: does not match inspected_files length")
+            if summary.get("findings_total") != checked["findings_total"]:
+                errors.append("summary.findings_total: does not match findings length")
+        has_high_or_crit = any(
+            isinstance(f, Mapping) and f.get("severity") in ("CRITICAL", "HIGH")
+            for f in findings
+        )
+        verdict = receipt.get("verdict")
+        exit_code = receipt.get("exit_code")
+        if has_high_or_crit:
+            if verdict == "BLOCK" and exit_code == 3:
+                checked["verdict_consistent"] = True
+            else:
+                errors.append("verdict/exit_code: HIGH or CRITICAL finding requires BLOCK and exit_code=3")
+        elif len(findings) == 0:
+            if verdict == "CLEAN" and exit_code == 0:
+                checked["verdict_consistent"] = True
+            else:
+                errors.append("verdict/exit_code: zero findings require CLEAN and exit_code=0")
+        else:
+            if verdict == "REVIEW" and exit_code in (0, 2):
+                checked["verdict_consistent"] = True
+            else:
+                errors.append("verdict/exit_code: MEDIUM/LOW findings require REVIEW and exit_code in (0, 2)")
+
+    claimed_sha = receipt.get("content_sha256")
+    if not isinstance(claimed_sha, str) or not _HEX64_RE.fullmatch(claimed_sha):
+        errors.append("content_sha256: missing or invalid 64-hex digest")
+    else:
+        body = {
+            k: v
+            for k, v in receipt.items()
+            if k not in ("content_sha256", "crypto_envelope", "public_key_b64")
+        }
+        computed_sha = sha256_canonical(body)
+        if computed_sha != claimed_sha:
+            errors.append(
+                f"content_sha256: mismatch (expected {claimed_sha}, computed {computed_sha})"
+            )
+        else:
+            checked["content_sha256"] = True
+
+    env = receipt.get("crypto_envelope")
+    top_pub = receipt.get("public_key_b64")
+    if env is not None:
+        if not isinstance(env, Mapping):
+            errors.append("crypto_envelope: expected object or null")
+        else:
+            env_pub = env.get("public_key_b64")
+            if pinned_pub_b64 is not None:
+                default_pub = pinned_pub_b64
+            elif isinstance(top_pub, str) and top_pub:
+                default_pub = top_pub
+            elif isinstance(env_pub, str) and env_pub:
+                default_pub = env_pub
+            else:
+                default_pub = ""
+            if isinstance(top_pub, str) and isinstance(env_pub, str) and top_pub != env_pub:
+                errors.append("public_key_b64: does not match crypto_envelope.public_key_b64")
+            if not default_pub:
+                errors.append("crypto_envelope: missing Ed25519 public key")
+            elif not verify_crypto_envelope(receipt, env, default_pub):
+                errors.append("crypto_envelope: Ed25519 signature or payload hash mismatch")
+            else:
+                checked["crypto_envelope"] = True
+    elif pinned_pub_b64 is not None:
+        errors.append("crypto_envelope: missing signature envelope for pinned pubkey")
+
+    return {
+        "valid": len(errors) == 0,
+        "schema_version": "mlock.verify_result.v0.1",
+        "artifact_type": "repo_scan",
+        "scan_id": receipt.get("scan_id") if isinstance(receipt.get("scan_id"), str) else None,
+        "verdict": receipt.get("verdict") if isinstance(receipt.get("verdict"), str) else None,
+        "content_sha256": claimed_sha if isinstance(claimed_sha, str) else None,
+        "file_merkle_root": claimed_root if isinstance(claimed_root, str) else None,
+        "checked": checked,
+        "errors": errors,
+    }
+
+
 def verify_artifact(
     payload: Mapping[str, Any],
     *,
     pinned_pub_b64: str | None = None,
 ) -> dict[str, Any]:
-    """Dispatch offline verification for bundles, audit reports, vault proofs, and refusals."""
+    """Dispatch offline verification for bundles, audit reports, vault proofs, repo scans, and refusals."""
     if isinstance(payload, Mapping):
         schema = payload.get("schema") or payload.get("schema_version")
         if schema in (AUDIT_REPORT_SCHEMA, PAIRED_SUMMARY_SCHEMA):
@@ -650,6 +804,8 @@ def verify_artifact(
             return verify_vault_proof(payload, pinned_pub_b64=pinned_pub_b64)
         if schema == REFUSAL_SCHEMA:
             return verify_refusal(payload, pinned_pub_b64=pinned_pub_b64)
+        if schema == REPO_SCAN_SCHEMA:
+            return verify_repo_scan(payload, pinned_pub_b64=pinned_pub_b64)
     return verify_bundle(payload, pinned_pub_b64=pinned_pub_b64)
 
 
@@ -716,6 +872,13 @@ def main(argv: list[str] | None = None) -> int:
                 print(
                     f"VERIFIED refusal action={result.get('action_taken')} "
                     f"resource={result.get('resource_uri')}"
+                )
+            elif atype == "repo_scan":
+                c = result["checked"]
+                print(
+                    f"VERIFIED repo_scan scan_id={result.get('scan_id')} "
+                    f"verdict={result.get('verdict')} files={c['files_inspected']} "
+                    f"findings={c['findings_total']} signed={c['crypto_envelope']}"
                 )
             else:
                 c = result["checked"]

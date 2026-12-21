@@ -33,6 +33,7 @@ PINNED_ARTIFACTS = (
     "live_audit_report.json",
     "multi_harness_audit.json",
     "paired_receipts_summary.json",
+    "repo_scan_demo_receipt.json",
     "universal_lossless_bundle.json",
 )
 
@@ -142,7 +143,7 @@ def test_npm_verifier_cli_and_tamper_detection(tmp_path: Path) -> None:
     assert "FAIL" in r_bad.stdout
 
 
-def test_sha256sums_covers_all_seven_artifacts() -> None:
+def test_sha256sums_covers_all_eight_artifacts() -> None:
     lines = [line.strip() for line in SHA256SUMS.read_text(encoding="utf-8").splitlines() if line.strip()]
     seen: dict[str, str] = {}
     for line in lines:

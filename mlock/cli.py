@@ -1,4 +1,4 @@
-"""Unified pure-stdlib CLI for BoundaryCore mlock-lease v0.3.0."""
+"""Unified pure-stdlib CLI for BoundaryCore mlock-lease v0.3.1."""
 
 from __future__ import annotations
 
@@ -14,6 +14,7 @@ from mlock.benchmark import DEFAULT_OUT_PATH as BENCH_DEFAULT_OUT
 from mlock.benchmark import PREREGISTERED_SEED, run_benchmark
 from mlock.crypto import sha256_bytes
 from mlock.demo_90s import DEFAULT_BUNDLE_PATH, run_demo
+from mlock.repo_scanner import format_scan_text, scan_repo
 from mlock.server import MlockReverseProxyServer, SERVER_VERSION, ServerConfig
 from mlock.spec import MissionRules, MlockLease
 from mlock.vault import LosslessPageVault
@@ -283,10 +284,43 @@ def _cmd_reconstruct(args: argparse.Namespace) -> int:
     return 0 if manifest.lossless_verified else 1
 
 
+def _cmd_scan_repo(args: argparse.Namespace) -> int:
+    seed32 = (
+        bytes.fromhex(sha256_bytes(f"mlock-repo-scan-seed:{args.seed}".encode("utf-8")))
+        if args.seed is not None
+        else None
+    )
+    try:
+        receipt = scan_repo(
+            args.path,
+            strict=bool(args.strict),
+            skip_git=bool(args.skip_git),
+            sign=bool(args.sign),
+            seed32=seed32,
+            key_id=args.key_id,
+        )
+    except FileNotFoundError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 1
+
+    rendered_json = json.dumps(receipt, indent=2, sort_keys=True) + "\n"
+    if args.json is not None:
+        args.json.parent.mkdir(parents=True, exist_ok=True)
+        args.json.write_text(rendered_json, encoding="utf-8")
+
+    if args.format == "json":
+        sys.stdout.write(rendered_json)
+    else:
+        print(format_scan_text(receipt))
+        if args.json is not None:
+            print(f"  receipt={args.json}")
+    return int(receipt["exit_code"])
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="mlock",
-        description="BoundaryCore mlock-lease v0.3.0 unified CLI.",
+        description="BoundaryCore mlock-lease v0.3.1 unified CLI.",
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
@@ -378,6 +412,20 @@ def build_parser() -> argparse.ArgumentParser:
     p_reconstruct.add_argument("--out", type=Path, default=None)
     p_reconstruct.add_argument("--quiet", action="store_true")
     p_reconstruct.set_defaults(func=_cmd_reconstruct)
+
+    p_scan = sub.add_parser(
+        "scan-repo",
+        help="Run the read-only pre-trust AI Hulud repo/hook/MCP/SKILL.md firewall.",
+    )
+    p_scan.add_argument("path", type=Path, help="Repository directory to scan read-only.")
+    p_scan.add_argument("--json", type=Path, default=None, help="Write mlock.repo_scan.v0.1 receipt JSON to path.")
+    p_scan.add_argument("--sign", action="store_true", help="Sign receipt with Ed25519 crypto_envelope.")
+    p_scan.add_argument("--strict", action="store_true", help="Exit 2 on MEDIUM/LOW REVIEW findings.")
+    p_scan.add_argument("--format", choices=("text", "json"), default="text", help="Stdout format.")
+    p_scan.add_argument("--skip-git", action="store_true", help="Skip Vector 7 read-only git commit replay check.")
+    p_scan.add_argument("--key-id", default="mlock-repo-scan-ed25519")
+    p_scan.add_argument("--seed", type=str, default=None, help="Optional deterministic signing seed label.")
+    p_scan.set_defaults(func=_cmd_scan_repo)
 
     return parser
 

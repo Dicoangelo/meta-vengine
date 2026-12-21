@@ -43,6 +43,7 @@ if (!result.valid) {
 ## Supported Artifact Schemas
 
 - `mlock.vault_proof.v0.1` (lossless compaction manifests and page Merkle proofs)
+- `mlock.repo_scan.v0.1` (pre-trust AI Hulud repo/hook/MCP/SKILL.md scan receipts)
 - `mlock.audit_report.v0.1` (redacted multi-harness shadow trace audit reports)
 - `metaventions.paired_receipts_summary.v0.1` (external-oracle paired receipt summaries)
 - `mlock.lease.v0.1` (pinned Step-0 mission leases)

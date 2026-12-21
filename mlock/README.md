@@ -1,6 +1,6 @@
-# BoundaryCore `mlock-lease` v0.3.0
+# BoundaryCore `mlock-lease` v0.3.1
 
-Pure Python 3.10+ stdlib universal HTTP/SSE/MCP reverse proxy, lossless virtual-memory compaction vault, 7-format shadow trace auditor, SIGTHRASH v2 loop halts, and standalone zero-dependency JS/WebCrypto verifier for Metaventions BoundaryCore. It keeps Step-0 mission rules immutable across context compaction and hibernation wakes, pages evicted context out to a content-addressed `zlib-9` Merkle vault with `0`-byte-loss reconstruction, normalizes actions across 8 domain-agnostic URI schemes (`fs://`, `shell://`, `http://`, `sql://`, `trade://`, `browser://`, `mcp://`, `generic://`), and emits offline-verifiable Ed25519-signed evidence bundles verifiable in Python and JavaScript/WebCrypto.
+Pure Python 3.10+ stdlib pre-trust AI Hulud repository firewall (`mlock scan-repo`), universal HTTP/SSE/MCP reverse proxy, lossless virtual-memory compaction vault, 7-format shadow trace auditor, SIGTHRASH v2 loop halts, and standalone zero-dependency JS/WebCrypto verifier for Metaventions BoundaryCore. It blocks silent auto-exec hooks, poisoned MCP configs, invisible Unicode/HTML injections, symlink escapes, and oversized hidden loaders before agents open a repo; keeps Step-0 mission rules immutable across context compaction and hibernation wakes; pages evicted context out to a content-addressed `zlib-9` Merkle vault with `0`-byte-loss reconstruction; normalizes actions across 8 domain-agnostic URI schemes (`fs://`, `shell://`, `http://`, `sql://`, `trade://`, `browser://`, `mcp://`, `generic://`); and emits offline-verifiable Ed25519-signed evidence bundles verifiable in Python and JavaScript/WebCrypto.
 
 Zero third-party dependencies (`dependencies = []` in `pyproject.toml`, zero npm packages in `mlock/verify.mjs`). Zero subprocess `openssl` calls. Post-quantum algorithm fields carry `pqc_reserved_alg: "ML-DSA-65"` metadata slots only (no home-rolled ML-DSA signing math).
 
@@ -50,12 +50,24 @@ export OPENAI_BASE_URL=http://127.0.0.1:8787/v1
 # 7. Reconstruct a vaulted session and emit an Ed25519-signed mlock.vault_proof.v0.1 manifest
 mlock reconstruct --vault-db /tmp/mlock_vault.sqlite3 --session sess-123 --out vault_proof.json
 
-# 8. Cross-runtime verification (Node 20+ CLI or Browser WebCrypto ESM, zero npm deps)
+# 8. Pre-trust AI Hulud repo/hook/MCP/SKILL.md firewall (read-only, exit 0=CLEAN, 2=REVIEW w/--strict, 3=BLOCK)
+mlock scan-repo /path/to/cloned-repo --sign --strict --json repo_scan_receipt.json
+
+# 9. Cross-runtime verification (Node 20+ CLI or Browser WebCrypto ESM, zero npm deps)
+node mlock/verify.mjs mlock/out/repo_scan_demo_receipt.json
 node mlock/verify.mjs mlock/out/universal_lossless_bundle.json
 node mlock/verify.mjs mlock/out/multi_harness_audit.json
 node mlock/verify.mjs mlock/out/demo_bundle.json
 node mlock/verify.mjs mlock/out/live_audit_report.json
 ```
+
+## Pre-Trust Repo Firewall (`mlock scan-repo`, v0.3.1)
+
+Run before opening any newly cloned repository in Claude Code, Antigravity/Gemini CLI, Codex, Cursor, or OpenCode:
+
+- **7 vectors covered:** silent auto-exec hooks (`.claude`/`.gemini`/`.codex`/`.vscode/tasks.json`/`.git/hooks`/`.husky`), planted hidden-dir loaders (oversized `>100 KB`, minified `>5,000` chars/line, obfuscated, or hook-referenced), poisoned MCP configs (shell wrappers, unpinned remote auto-exec, non-localhost endpoints, secret env forwarding), poisoned agent rules/skills (Zero-Width, Bidi overrides, Unicode Tag Block `U+E0000..U+E007F`, HTML comment injections, `alwaysApply: true` exec, IOCs), hijacked GitHub Actions workflows, symlink escape traps (never reads external targets), and read-only git commit replay checks (reused messages, date skew `>3600s`).
+- **Signed receipts (`mlock.repo_scan.v0.1`):** SHA-256 hashes every inspected file into a domain-separated `0x00`/`0x01` RFC 6962 Merkle root, canonicalizes via RFC 8785 JCS, optionally signs with Ed25519 (`--sign`, reserved `pqc_reserved_alg: "ML-DSA-65"`), and records `scope_and_non_leakage` (*proves static pre-trust scan commitment only, not absence of arbitrary runtime code bugs*).
+- **Fail-closed exit codes:** `0` (`CLEAN`, or `REVIEW` without `--strict`), `2` (`REVIEW` with `--strict`), `3` (`BLOCK` on any `HIGH`/`CRITICAL` finding).
 
 ## 30-Second VPC Docker Sidecar, npm Verifier, and Checksums
 
@@ -87,7 +99,7 @@ npx @metaventions/mlock-verify mlock/out/universal_lossless_bundle.json
 ./mlock/npm/verify.mjs mlock/out/universal_lossless_bundle.json --json
 ```
 
-Verify all 7 pinned release artifacts against `mlock/out/SHA256SUMS`:
+Verify all 8 pinned release artifacts against `mlock/out/SHA256SUMS`:
 
 ```bash
 cd mlock/out && shasum -a 256 -c SHA256SUMS
@@ -118,9 +130,10 @@ All v0.3.0 artifacts pass clean verification (exit `0`) and reject 1-byte or Mer
 | `mlock/adapter.py` | `MlockProxy` (`shadow` / `enforce`) for Anthropic, OpenAI, and MCP JSON-RPC 2.0 |
 | `mlock/paired_ledger.py` | Append-only `(Receipt_0, Receipt_1)` JSONL ledger with external oracle resolution and Brier residuals |
 | `mlock/audit.py` | Read-only 7-format shadow trace auditor powered by `mlock.universal` with `formats_detected`, `schemes_observed`, 4 empirical detectors, and single-file Black Amethyst HTML report |
-| `mlock/cli.py` | Unified `mlock` CLI (`demo`, `verify`, `benchmark`, `audit`, `proxy`, `serve`, `reconstruct`) |
+| `mlock/repo_scanner.py` | Pure-stdlib read-only pre-trust AI Hulud 7-vector repo/hook/MCP/SKILL.md firewall emitting `mlock.repo_scan.v0.1` receipts |
+| `mlock/cli.py` | Unified `mlock` CLI (`demo`, `verify`, `benchmark`, `audit`, `proxy`, `serve`, `reconstruct`, `scan-repo`) |
 | `mlock/__main__.py` | `python3 -m mlock` entrypoint |
-| `mlock/verify.py` | Standalone zero-dep offline verifier CLI for bundles, `mlock.audit_report.v0.1`, `metaventions.paired_receipts_summary.v0.1`, `mlock.vault_proof.v0.1`, and `mlock.refusal.v0.1` |
+| `mlock/verify.py` | Standalone zero-dep offline verifier CLI for bundles, `mlock.audit_report.v0.1`, `metaventions.paired_receipts_summary.v0.1`, `mlock.vault_proof.v0.1`, `mlock.repo_scan.v0.1`, and `mlock.refusal.v0.1` |
 | `mlock/verify.mjs` | Zero-dependency Node 22+ CLI and browser WebCrypto ESM verifier matching `mlock/verify.py` bit-for-bit |
 | `mlock/benchmark.py` | Preregistered Round 2 4-arm 290-task harness with Wilson 95% CIs and Fisher exact tests |
 | `mlock/demo_90s.py` | Reproducible 3-phase anchor demo comparing Arm A vs Arm D |
